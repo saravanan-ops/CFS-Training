@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CFS — Delivery Research & Fraud Training (Dark)</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--bg2:#161b22;--surface:#1c2230;--surface2:#212840;--border:#2a3550;--border2:#354468;
+  --text:#e2eaf8;--text2:#94aac8;--text3:#506080;
+  --service:#22c55e;--service-bg:#052e16;--service-border:#166534;--service-light:#071f0d;
+  --abuse:#f97316;--abuse-bg:#1c0a00;--abuse-border:#7c2d12;--abuse-light:#150800;
+  --fraud:#60a5fa;--fraud-bg:#0c1a3a;--fraud-border:#1e3a8a;--fraud-light:#091228;
+  --accent:#38bdf8;--accent-bg:#0c2233;
+  --green:#22c55e;--green-bg:#052e16;--green-border:#166534;
+  --red:#f87171;--red-bg:#1c0a0a;--red-border:#7f1d1d;
+  --yellow:#fbbf24;--yellow-bg:#1c1200;--yellow-border:#78350f;
+  --sidebar-w:268px;--topbar-h:58px;
+  --sans:'Inter',sans-serif;--serif:'Lora',serif;
+  --radius:12px;--shadow:0 2px 16px rgba(0,0,0,0.4);--shadow-lg:0 4px 28px rgba(0,0,0,0.55);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* TOPBAR */
+.topbar{position:fixed;top:0;left:0;right:0;height:var(--topbar-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:14px;z-index:100;box-shadow:0 1px 8px rgba(0,0,0,0.5)}
+.topbar-brand{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--text);white-space:nowrap}
+.topbar-sub{font-size:12px;color:var(--text3);flex:1}
+.topbar-badge{font-size:11px;font-weight:600;padding:4px 10px;background:var(--accent-bg);color:var(--accent);border-radius:100px;border:1px solid #164e63;white-space:nowrap}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px;margin-right:4px}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text2);border-radius:2px;transition:.3s}
+
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:var(--topbar-h);bottom:0;width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;z-index:90;transition:transform .3s ease}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* PROGRESS TRACKER — bottom of sidebar */
+.progress-tracker{padding:14px 14px 16px;border-top:1px solid var(--border);margin-top:8px}
+.pt-label{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.pt-bar{height:7px;background:var(--bg2);border-radius:4px;overflow:hidden;margin-bottom:10px}
+.pt-fill{height:100%;background:linear-gradient(90deg,var(--service),var(--accent));border-radius:4px;transition:width .5s ease}
+.pt-stats{display:flex;gap:8px;margin-bottom:12px}
+.pt-stat{flex:1;text-align:center;background:var(--bg2);border-radius:8px;padding:6px 4px}
+.pt-num{font-size:17px;font-weight:700;color:var(--text);font-family:var(--serif)}
+.pt-desc{font-size:9px;color:var(--text3);margin-top:1px}
+.pt-reset-btn{width:100%;padding:8px;background:var(--surface);border:1.5px solid var(--border2);border-radius:8px;color:var(--text2);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.pt-reset-btn:hover{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+
+/* NAV */
+.nav-section{padding:14px 14px 4px;font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.12em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 14px;cursor:pointer;border-radius:8px;margin:1px 8px;font-size:13px;font-weight:500;color:var(--text2);transition:all .15s;border:1px solid transparent}
+.nav-item:hover{background:var(--bg2);color:var(--text)}
+.nav-item.active{background:var(--surface2);color:var(--accent);border-color:var(--border);font-weight:600}
+.nav-item .ni{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+.nav-dot{width:6px;height:6px;border-radius:50%;margin-left:auto;flex-shrink:0}
+.nd-service{background:var(--service)}
+.nd-abuse{background:var(--abuse)}
+.nd-fraud{background:var(--fraud)}
+.nd-visited{background:var(--border2)}
+.nav-item.visited .nd-service,.nav-item.visited .nd-abuse,.nav-item.visited .nd-fraud{opacity:.5}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-w);margin-top:var(--topbar-h);padding:28px 32px;min-height:calc(100vh - var(--topbar-h))}
+.page{display:none;animation:fadeIn .25s ease;max-width:1000px}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* BACK BUTTON */
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;margin-bottom:16px;transition:all .15s}
+.back-btn:hover{border-color:var(--border2);color:var(--text);background:var(--bg2)}
+
+/* PAGE HERO */
+.hero{border-radius:var(--radius);padding:28px 32px;margin-bottom:24px;position:relative;overflow:hidden;border:1px solid var(--border)}
+.hero.service{background:linear-gradient(135deg,#062314,#0d1117);border-color:#166534}
+.hero.abuse{background:linear-gradient(135deg,#1e0d02,#0d1117);border-color:#7c2d12}
+.hero.fraud{background:linear-gradient(135deg,#071428,#0d1117);border-color:#1e3a8a}
+.hero.module{background:linear-gradient(135deg,#08202e,#0d1117);border-color:#164e63}
+.hero-tag{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.hero.service .hero-tag{color:var(--service)}
+.hero.abuse .hero-tag{color:var(--abuse)}
+.hero.fraud .hero-tag{color:var(--fraud)}
+.hero.module .hero-tag{color:var(--accent)}
+.hero h1{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--text);margin-bottom:8px}
+.hero p{font-size:14px;color:var(--text2);line-height:1.65;max-width:680px}
+.hero-badges{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:100px;font-size:11px;font-weight:600}
+.badge-service{background:var(--service-bg);color:var(--service);border:1px solid var(--service-border)}
+.badge-abuse{background:var(--abuse-bg);color:var(--abuse);border:1px solid var(--abuse-border)}
+.badge-fraud{background:var(--fraud-bg);color:var(--fraud);border:1px solid var(--fraud-border)}
+.badge-blue{background:var(--accent-bg);color:var(--accent);border:1px solid #164e63}
+.badge-green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.badge-red{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.badge-yellow{background:var(--yellow-bg);color:var(--yellow);border:1px solid var(--yellow-border)}
+
+/* RISK METER */
+.risk-meter{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding:10px 16px;background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.risk-label-text{font-size:12px;font-weight:600;min-width:80px}
+.risk-label-text.low{color:var(--service)}
+.risk-label-text.med{color:var(--yellow)}
+.risk-label-text.high{color:var(--red)}
+.risk-bar{flex:1;height:8px;background:var(--bg2);border-radius:4px;overflow:hidden}
+.risk-fill{height:100%;border-radius:4px}
+.risk-fill.low{width:33%;background:var(--service)}
+.risk-fill.med{width:66%;background:var(--yellow)}
+.risk-fill.high{width:100%;background:var(--red)}
+
+/* STORY CARD */
+.story-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px;box-shadow:var(--shadow)}
+.story-card h2{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+
+/* STORY PANELS */
+.story-panels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.sp{border-radius:10px;padding:22px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:130px;position:relative;overflow:hidden}
+.sp::before{content:'';position:absolute;inset:0;opacity:.12;border-radius:10px}
+.sp-emoji{font-size:42px;line-height:1;position:relative;z-index:1}
+.sp-step{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;position:relative;z-index:1}
+.sp-title{font-size:13px;font-weight:700;position:relative;z-index:1;line-height:1.3}
+.sp-desc{font-size:11px;position:relative;z-index:1;line-height:1.4;opacity:.85}
+.sp-blue{background:linear-gradient(135deg,#0c2a42,#0a1e30);color:#90caf9;border:1px solid #1565c0}.sp-blue .sp-step{color:#42a5f5}
+.sp-amber{background:linear-gradient(135deg,#2a1800,#1c1000);color:#ffd54f;border:1px solid #e65100}.sp-amber .sp-step{color:#ffa726}
+.sp-red{background:linear-gradient(135deg,#2a0808,#1c0404);color:#ef9a9a;border:1px solid #b71c1c}.sp-red .sp-step{color:#ef5350}
+.sp-green{background:linear-gradient(135deg,#052a10,#031a0a);color:#a5d6a7;border:1px solid #1b5e20}.sp-green .sp-step{color:#66bb6a}
+.sp-purple{background:linear-gradient(135deg,#1a0a30,#10061e);color:#ce93d8;border:1px solid #4a148c}.sp-purple .sp-step{color:#ba68c8}
+.sp-grey{background:linear-gradient(135deg,#1a1f2a,#12161f);color:#90a4ae;border:1px solid #37474f}.sp-grey .sp-step{color:#78909c}
+.sp-teal{background:linear-gradient(135deg,#002a2a,#001a1a);color:#80cbc4;border:1px solid #004d40}.sp-teal .sp-step{color:#4db6ac}
+.sp-orange{background:linear-gradient(135deg,#2a1200,#1c0c00);color:#ffcc80;border:1px solid #bf360c}.sp-orange .sp-step{color:#ffa726}
+
+/* STORY SECTIONS */
+.story-scenario{background:var(--surface2);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:14px 18px;margin-bottom:16px;font-size:14px;color:var(--text);line-height:1.7}
+.story-scenario em{color:var(--text2)}
+.story-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.story-box{background:var(--bg2);border-radius:8px;padding:14px 16px}
+.story-box h3{font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.story-box ul{padding-left:16px;display:flex;flex-direction:column;gap:5px}
+.story-box li{font-size:13px;color:var(--text2);line-height:1.55}
+.story-box p{font-size:13px;color:var(--text2);line-height:1.6}
+
+/* SECTION TITLE */
+.section-title{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin:24px 0 12px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card h3{font-size:13px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.card p,.card li{font-size:13px;color:var(--text2);line-height:1.6}
+.card ul{padding-left:16px;display:flex;flex-direction:column;gap:5px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px}
+
+/* WORKFLOW */
+.workflow-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px;box-shadow:var(--shadow)}
+.wf-step{display:flex;gap:14px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.wf-step:last-child{border-bottom:none}
+.wf-num{width:30px;height:30px;border-radius:8px;background:var(--bg2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--accent);flex-shrink:0}
+.wf-body{flex:1}
+.wf-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+.wf-desc{font-size:13px;color:var(--text2);line-height:1.55}
+.wf-tool{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 8px;background:var(--bg2);border:1px solid var(--border2);border-radius:4px;font-size:10px;font-weight:600;color:var(--accent)}
+.wf-why{margin-top:7px;padding:8px 12px;background:var(--accent-bg);border-radius:6px;font-size:12px;color:var(--text2);line-height:1.5}
+.wf-why strong{color:var(--accent)}
+
+/* RED FLAGS */
+.rf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:20px}
+.rf-card{background:var(--red-bg);border:1px solid var(--red-border);border-radius:8px;padding:14px}
+.rf-icon{font-size:18px;margin-bottom:6px}
+.rf-title{font-size:13px;font-weight:700;color:var(--red);margin-bottom:5px}
+.rf-desc{font-size:12px;color:var(--text2);line-height:1.5}
+
+/* DECISION TABLE */
+.dtable{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:20px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
+.dtable th{background:var(--bg2);padding:10px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border2)}
+.dtable td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+.dtable tr:last-child td{border-bottom:none}
+.dtable tr:hover td{background:var(--surface2)}
+.d-approve{color:var(--green);font-weight:700}
+.d-deny{color:var(--red);font-weight:700}
+.d-escalate{color:var(--yellow);font-weight:700}
+.d-pending{color:var(--accent);font-weight:700}
+
+/* MEMORY ANCHOR */
+.memory{background:linear-gradient(135deg,var(--fraud-bg),var(--accent-bg));border:1px solid var(--fraud-border);border-radius:10px;padding:16px 20px;display:flex;align-items:flex-start;gap:12px;margin-top:20px}
+.memory-icon{font-size:22px;flex-shrink:0}
+.memory p{font-size:14px;font-weight:600;color:var(--text);line-height:1.5}
+
+/* INFO BOXES */
+.info-box{background:var(--accent-bg);border:1px solid #c0dce8;border-radius:8px;padding:13px 16px;margin:12px 0;font-size:13px;color:var(--text2);line-height:1.6}
+.info-box strong{color:var(--accent)}
+.warn-box{background:var(--yellow-bg);border:1px solid var(--yellow-border);border-radius:8px;padding:13px 16px;margin:12px 0;font-size:13px;color:var(--text2);line-height:1.6}
+.warn-box strong{color:var(--yellow)}
+.danger-box{background:var(--red-bg);border:1px solid var(--red-border);border-radius:8px;padding:13px 16px;margin:12px 0;font-size:13px;color:var(--text2);line-height:1.6}
+.danger-box strong{color:var(--red)}
+
+/* EXPANDABLE */
+.expandable{background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;overflow:hidden}
+.expand-hdr{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text);transition:background .15s}
+.expand-hdr:hover{background:var(--surface2)}
+.expand-arrow{color:var(--text3);font-size:11px;transition:transform .25s}
+.expandable.open .expand-arrow{transform:rotate(180deg)}
+.expand-body{display:none;padding:4px 16px 16px;border-top:1px solid var(--border)}
+.expandable.open .expand-body{display:block}
+
+/* HOME DASHBOARD */
+.home-hero{background:linear-gradient(135deg,#141c2e,#0d1117);border:1px solid var(--border);border-radius:var(--radius);padding:28px 32px;margin-bottom:24px}
+.home-hero h1{font-family:var(--serif);font-size:28px;color:var(--text);margin-bottom:8px}
+.home-hero p{font-size:14px;color:var(--text2);line-height:1.65;max-width:700px;margin-bottom:16px}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+.stat-num{font-family:var(--serif);font-size:28px;font-weight:700;color:var(--text)}
+.stat-lbl{font-size:11px;color:var(--text3);margin-top:2px}
+.stat-num.green{color:var(--service)}
+.stat-num.red{color:var(--red)}
+.stat-num.blue{color:var(--accent)}
+.stat-num.orange{color:var(--abuse)}
+
+/* QUICK NAV */
+.qnav-section{margin-bottom:24px}
+.qnav-section h2{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--text);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.qnav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px}
+.qnav-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;gap:6px}
+.qnav-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:var(--border2)}
+.qnav-card.svc{border-left:3px solid var(--service)}
+.qnav-card.svc:hover{border-color:var(--service-border)}
+.qnav-card.abus{border-left:3px solid var(--abuse)}
+.qnav-card.abus:hover{border-color:var(--abuse-border)}
+.qnav-card.frau{border-left:3px solid var(--fraud)}
+.qnav-card.frau:hover{border-color:var(--fraud-border)}
+.qnav-icon{font-size:22px}
+.qnav-name{font-size:13px;font-weight:700;color:var(--text)}
+.qnav-type{font-size:11px;color:var(--text3)}
+
+/* PRACTICE MODE */
+.practice-wrap{max-width:860px}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.quiz-score-lbl{font-size:14px;font-weight:600;color:var(--text2)}
+.quiz-score-lbl span{color:var(--accent);font-weight:700}
+.q-progress-wrap{margin-bottom:20px}
+.q-progress-info{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:6px}
+.q-progress-bar{height:6px;background:var(--bg2);border-radius:3px;overflow:hidden}
+.q-progress-fill{height:100%;background:linear-gradient(90deg,var(--service),var(--accent));border-radius:3px;transition:width .4s ease}
+
+.q-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.q-type-tag{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--abuse);background:var(--abuse-bg);border:1px solid var(--abuse-border);border-radius:100px;padding:3px 10px;display:inline-block;margin-bottom:12px}
+.q-desc{font-size:15px;color:var(--text);line-height:1.7;margin-bottom:18px}
+.q-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:20px}
+.qf-item{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:9px 12px}
+.qf-label{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.06em;margin-bottom:3px}
+.qf-value{font-size:13px;font-weight:600;color:var(--text)}
+.q-options{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.opt-btn{padding:12px 18px;border:1.5px solid var(--border2);border-radius:9px;background:var(--surface2);color:var(--text);font-family:var(--sans);font-size:13px;font-weight:500;cursor:pointer;text-align:left;transition:all .15s;line-height:1.4}
+.opt-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:#0c2233}
+.opt-btn:disabled{cursor:default}
+.opt-btn.opt-correct{background:var(--green-bg)!important;border-color:var(--service)!important;color:var(--green)!important;font-weight:700}
+.opt-btn.opt-wrong{background:var(--red-bg)!important;border-color:var(--red)!important;color:var(--red)!important;font-weight:700}
+.opt-btn.opt-highlight{background:var(--green-bg)!important;border-color:var(--service)!important;color:var(--green)!important;font-weight:700}
+
+.q-feedback{background:var(--surface2);border:1px solid var(--border2);border-radius:9px;padding:14px 18px;display:none;margin-bottom:14px}
+.fb-title{font-size:14px;font-weight:700;margin-bottom:6px}
+.fb-title.correct{color:var(--green)}
+.fb-title.wrong{color:var(--red)}
+.q-feedback p{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:6px}
+.next-q-btn{padding:11px 26px;background:var(--accent);border:none;border-radius:9px;color:#fff;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;display:none;transition:opacity .15s}
+.next-q-btn:hover{opacity:.88}
+.restart-btn{padding:9px 20px;background:var(--surface);border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.restart-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* RESULTS */
+.results-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px;text-align:center;margin-bottom:24px;box-shadow:var(--shadow)}
+.results-score{font-family:var(--serif);font-size:64px;font-weight:700;color:var(--text);line-height:1}
+.results-score span{font-size:32px;color:var(--text3)}
+.results-pct{font-size:24px;font-weight:700;color:var(--accent);margin:8px 0}
+.results-grade{font-size:16px;color:var(--text2);margin-bottom:24px}
+.retake-btn{padding:12px 32px;background:var(--service);border:none;border-radius:10px;color:#fff;font-family:var(--sans);font-size:14px;font-weight:700;cursor:pointer;transition:opacity .15s}
+.retake-btn:hover{opacity:.88}
+
+/* REVIEW LIST */
+.review-title{font-family:var(--serif);font-size:18px;color:var(--text);margin:28px 0 16px;display:flex;align-items:center;gap:8px}
+.review-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:12px}
+.review-num{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.review-desc{font-size:13px;color:var(--text);line-height:1.6;margin-bottom:12px}
+.review-opts{display:flex;flex-direction:column;gap:6px}
+.review-opt{padding:9px 14px;border-radius:8px;font-size:13px;border:1.5px solid var(--border);color:var(--text2);background:var(--surface2)}
+.review-opt.rc{background:var(--green-bg);border-color:var(--service);color:var(--green);font-weight:700}
+.review-opt.rw{background:var(--red-bg);border-color:var(--red);color:var(--red);font-weight:700}
+
+/* TOOLS GRID */
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tool-card{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:15px}
+.tool-name{font-size:12px;font-weight:700;color:var(--accent);font-family:var(--serif);margin-bottom:6px}
+.tool-card p{font-size:12px;color:var(--text2);line-height:1.5}
+
+/* FRAUD SIGNAL CARDS */
+.signal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:20px}
+.signal-card{border-radius:9px;padding:14px;border:1px solid var(--border)}
+.signal-card.bad{background:var(--red-bg);border-color:var(--red-border)}
+.signal-card.good{background:var(--green-bg);border-color:var(--green-border)}
+.signal-title{font-size:13px;font-weight:700;margin-bottom:6px}
+.signal-card.bad .signal-title{color:var(--red)}
+.signal-card.good .signal-title{color:var(--green)}
+.signal-card li{font-size:12px;color:var(--text2);line-height:1.5;margin-left:16px}
+.signal-card ul{list-style:disc;display:flex;flex-direction:column;gap:4px}
+
+/* DATA TABLE */
+.dtable2{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:18px}
+.dtable2 th{background:var(--bg2);padding:9px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border2)}
+.dtable2 td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text2)}
+.dtable2 tr:last-child td{border-bottom:none}
+
+/* DEPLOY PAGE */
+.deploy-step{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:14px;display:flex;gap:16px}
+.deploy-num{width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0}
+.deploy-body h3{font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px}
+.deploy-body p,.deploy-body li{font-size:13px;color:var(--text2);line-height:1.6}
+.deploy-body ul{padding-left:16px;margin-top:4px}
+.code-block{background:#0d1117;color:#7ee787;padding:12px 16px;border-radius:7px;font-size:12px;font-family:monospace;margin-top:8px;line-height:1.6;word-break:break-all;border:1px solid #30363d}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .main{margin-left:0;padding:16px}
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .hamburger{display:flex}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .story-panels{grid-template-columns:1fr}
+  .story-row{grid-template-columns:1fr}
+  .qnav-grid{grid-template-columns:1fr 1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+}
+@media(max-width:500px){
+  .qnav-grid{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .q-facts{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="hamburger" onclick="toggleSidebar()" id="hamburger"><span></span><span></span><span></span></div>
+  <div class="topbar-brand">CFS Training</div>
+  <div class="topbar-sub">Delivery Research &amp; Fraud — Analyst Training System</div>
+  <div class="topbar-badge">v2.0 · 2025</div>
+</header>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="nav-section">Overview</div>
+  <div class="nav-item active" onclick="showPage('home')" data-page="home"><span class="ni">🏠</span>Dashboard</div>
+  <div class="nav-item" onclick="showPage('glossary')" data-page="glossary"><span class="ni">📖</span>Glossary</div>
+  <div class="nav-item" onclick="showPage('tools')" data-page="tools"><span class="ni">🔧</span>Tools Reference</div>
+
+  <div class="nav-section">Service Failure NPRs</div>
+  <div class="nav-item" onclick="showPage('lost-pkg')" data-page="lost-pkg"><span class="ni">📦</span>Lost Package<span class="nav-dot nd-service"></span></div>
+  <div class="nav-item" onclick="showPage('drop-ship')" data-page="drop-ship"><span class="ni">🔄</span>Return to Drop Ship<span class="nav-dot nd-service"></span></div>
+  <div class="nav-item" onclick="showPage('reroute')" data-page="reroute"><span class="ni">🗺️</span>Unable to Reroute<span class="nav-dot nd-service"></span></div>
+  <div class="nav-item" onclick="showPage('mislabel')" data-page="mislabel"><span class="ni">🏷️</span>Mislabeled Package<span class="nav-dot nd-service"></span></div>
+
+  <div class="nav-section">Potential Abuse NPRs</div>
+  <div class="nav-item" onclick="showPage('stolen')" data-page="stolen"><span class="ni">🚨</span>Stolen Package<span class="nav-dot nd-abuse"></span></div>
+  <div class="nav-item" onclick="showPage('lost-rtn')" data-page="lost-rtn"><span class="ni">📬</span>Lost Return<span class="nav-dot nd-abuse"></span></div>
+  <div class="nav-item" onclick="showPage('lost-rtn-fc')" data-page="lost-rtn-fc"><span class="ni">🏭</span>Lost Return – FC<span class="nav-dot nd-abuse"></span></div>
+  <div class="nav-item" onclick="showPage('ilop')" data-page="ilop"><span class="ni">📭</span>ILOP<span class="nav-dot nd-abuse"></span></div>
+  <div class="nav-item" onclick="showPage('damage')" data-page="damage"><span class="ni">💥</span>Damage/Broken<span class="nav-dot nd-abuse"></span></div>
+
+  <div class="nav-section">Fraud Types</div>
+  <div class="nav-item" onclick="showPage('fraud-sbc')" data-page="fraud-sbc"><span class="ni">💳</span>Stolen Bank Card<span class="nav-dot nd-fraud"></span></div>
+  <div class="nav-item" onclick="showPage('fraud-ato')" data-page="fraud-ato"><span class="ni">🔐</span>Account Take Over<span class="nav-dot nd-fraud"></span></div>
+  <div class="nav-item" onclick="showPage('fraud-rr')" data-page="fraud-rr"><span class="ni">📍</span>Reroute Fraud<span class="nav-dot nd-fraud"></span></div>
+  <div class="nav-item" onclick="showPage('fraud-test')" data-page="fraud-test"><span class="ni">🧪</span>Test Order<span class="nav-dot nd-fraud"></span></div>
+  <div class="nav-item" onclick="showPage('fraud-manip')" data-page="fraud-manip"><span class="ni">🔤</span>Manipulated Address<span class="nav-dot nd-fraud"></span></div>
+
+  <div class="nav-section">Fraud Operations</div>
+  <div class="nav-item" onclick="showPage('fraud-cancel')" data-page="fraud-cancel"><span class="ni">🕵️</span>Order Cancellations</div>
+  <div class="nav-item" onclick="showPage('validation')" data-page="validation"><span class="ni">✅</span>Validation Checks</div>
+
+  <div class="nav-section">Core Modules</div>
+  <div class="nav-item" onclick="showPage('red-flags')" data-page="red-flags"><span class="ni">🚩</span>Red Flags Engine</div>
+  <div class="nav-item" onclick="showPage('restrictions')" data-page="restrictions"><span class="ni">⛔</span>Restrictions</div>
+  <div class="nav-item" onclick="showPage('npr-history')" data-page="npr-history"><span class="ni">📊</span>NPR History Analysis</div>
+  <div class="nav-item" onclick="showPage('best-practices')" data-page="best-practices"><span class="ni">⭐</span>Best Practices</div>
+
+  <div class="nav-section">Training</div>
+  <div class="nav-item" onclick="showPage('practice')" data-page="practice"><span class="ni">🎯</span>Practice Mode (20 Q's)</div>
+
+  <!-- PROGRESS TRACKER — bottom of sidebar -->
+  <div class="progress-tracker">
+    <div class="pt-label"><span>🎓 My Progress</span><span id="pt-pct">0%</span></div>
+    <div class="pt-bar"><div class="pt-fill" id="pt-fill" style="width:0%"></div></div>
+    <div class="pt-stats">
+      <div class="pt-stat"><div class="pt-num" id="pt-visited">0</div><div class="pt-desc">Visited</div></div>
+      <div class="pt-stat"><div class="pt-num" id="pt-total">24</div><div class="pt-desc">Pages</div></div>
+      <div class="pt-stat"><div class="pt-num" id="pt-score-display">—</div><div class="pt-desc">Quiz Score</div></div>
+    </div>
+    <button class="pt-reset-btn" onclick="resetProgress()">↺ Reset Progress</button>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- ===== HOME ===== -->
+<div id="page-home" class="page active">
+  <div class="home-hero">
+    <h1>Customer Financial Services</h1>
+    <p>Delivery Research &amp; Fraud — Analyst Training System. A complete interactive reference covering all NPR types, fraud identification, workflows, and decision logic. Track your progress as you go.</p>
+    <div class="hero-badges">
+      <span class="badge badge-service">📋 9 NPR Types</span>
+      <span class="badge badge-fraud">🕵️ 5 Fraud Types</span>
+      <span class="badge badge-blue">🎯 20 Practice Questions</span>
+      <span class="badge badge-green">🎓 Progress Tracker</span>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num green">4</div><div class="stat-lbl">Service Failure NPRs</div></div>
+    <div class="stat-card"><div class="stat-num red">5</div><div class="stat-lbl">Potential Abuse NPRs</div></div>
+    <div class="stat-card"><div class="stat-num orange">5</div><div class="stat-lbl">Fraud Type Pages</div></div>
+    <div class="stat-card"><div class="stat-num blue">20</div><div class="stat-lbl">Quiz Scenarios</div></div>
+    <div class="stat-card"><div class="stat-num green">3</div><div class="stat-lbl">Days SLA Target</div></div>
+    <div class="stat-card"><div class="stat-num red">90%</div><div class="stat-lbl">Max Return Rate</div></div>
+  </div>
+
+  <div class="qnav-section">
+    <h2>📦 Service Failure NPRs — Quick Access</h2>
+    <div class="qnav-grid">
+      <div class="qnav-card svc" onclick="showPage('lost-pkg')"><div class="qnav-icon">📦</div><div class="qnav-name">Lost Package</div><div class="qnav-type">Service Failure · Low Risk</div></div>
+      <div class="qnav-card svc" onclick="showPage('drop-ship')"><div class="qnav-icon">🔄</div><div class="qnav-name">Return to Drop Ship</div><div class="qnav-type">Service Failure · Low Risk</div></div>
+      <div class="qnav-card svc" onclick="showPage('reroute')"><div class="qnav-icon">🗺️</div><div class="qnav-name">Unable to Reroute</div><div class="qnav-type">Service Failure · Low Risk</div></div>
+      <div class="qnav-card svc" onclick="showPage('mislabel')"><div class="qnav-icon">🏷️</div><div class="qnav-name">Mislabeled Package</div><div class="qnav-type">Service Failure · Low Risk</div></div>
+    </div>
+  </div>
+
+  <div class="qnav-section">
+    <h2>🚨 Potential Abuse NPRs — Quick Access</h2>
+    <div class="qnav-grid">
+      <div class="qnav-card abus" onclick="showPage('stolen')"><div class="qnav-icon">🚨</div><div class="qnav-name">Stolen Package</div><div class="qnav-type">Potential Abuse · High Risk</div></div>
+      <div class="qnav-card abus" onclick="showPage('lost-rtn')"><div class="qnav-icon">📬</div><div class="qnav-name">Lost Return</div><div class="qnav-type">Potential Abuse · High Risk</div></div>
+      <div class="qnav-card abus" onclick="showPage('lost-rtn-fc')"><div class="qnav-icon">🏭</div><div class="qnav-name">Lost Return – FC</div><div class="qnav-type">Potential Abuse · Medium Risk</div></div>
+      <div class="qnav-card abus" onclick="showPage('ilop')"><div class="qnav-icon">📭</div><div class="qnav-name">ILOP</div><div class="qnav-type">Potential Abuse · High Risk</div></div>
+      <div class="qnav-card abus" onclick="showPage('damage')"><div class="qnav-icon">💥</div><div class="qnav-name">Damage / Broken</div><div class="qnav-type">Potential Abuse · Medium Risk</div></div>
+    </div>
+  </div>
+
+  <div class="qnav-section">
+    <h2>🕵️ Fraud Types — Quick Access</h2>
+    <div class="qnav-grid">
+      <div class="qnav-card frau" onclick="showPage('fraud-sbc')"><div class="qnav-icon">💳</div><div class="qnav-name">Stolen Bank Card</div><div class="qnav-type">Fraud · High Risk</div></div>
+      <div class="qnav-card frau" onclick="showPage('fraud-ato')"><div class="qnav-icon">🔐</div><div class="qnav-name">Account Take Over</div><div class="qnav-type">Fraud · High Risk</div></div>
+      <div class="qnav-card frau" onclick="showPage('fraud-rr')"><div class="qnav-icon">📍</div><div class="qnav-name">Reroute Fraud</div><div class="qnav-type">Fraud · High Risk</div></div>
+      <div class="qnav-card frau" onclick="showPage('fraud-test')"><div class="qnav-icon">🧪</div><div class="qnav-name">Test Order</div><div class="qnav-type">Fraud · Medium Risk</div></div>
+      <div class="qnav-card frau" onclick="showPage('fraud-manip')"><div class="qnav-icon">🔤</div><div class="qnav-name">Manipulated Address</div><div class="qnav-type">Fraud · High Risk</div></div>
+    </div>
+  </div>
+
+  <div class="qnav-section">
+    <h2>🎓 Training &amp; Resources</h2>
+    <div class="qnav-grid">
+      <div class="qnav-card" onclick="showPage('red-flags')"><div class="qnav-icon">🚩</div><div class="qnav-name">Red Flags Engine</div><div class="qnav-type">Core Module</div></div>
+      <div class="qnav-card" onclick="showPage('best-practices')"><div class="qnav-icon">⭐</div><div class="qnav-name">Best Practices</div><div class="qnav-type">Core Module</div></div>
+      <div class="qnav-card" onclick="showPage('tools')"><div class="qnav-icon">🔧</div><div class="qnav-name">Tools Reference</div><div class="qnav-type">System Guide</div></div>
+      <div class="qnav-card" onclick="showPage('practice')"><div class="qnav-icon">🎯</div><div class="qnav-name">Practice Mode</div><div class="qnav-type">20 Randomized Scenarios</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOST PACKAGE ===== -->
+<div id="page-lost-pkg" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero service"><div class="hero-tag">Service Failure NPR</div><h1>📦 NPR Lost Package</h1><p>Tracking does not show delivered and there are no tracking updates for 9 BD (standard) or 2 BD (expedited shipping). Nordstrom is responsible — this cannot be denied when definition is met.</p><div class="hero-badges"><span class="badge badge-green">LOW RISK</span><span class="badge badge-service">Service Failure</span><span class="badge badge-blue">Cannot Deny</span></div></div>
+  <div class="risk-meter"><span class="risk-label-text low">LOW RISK</span><div class="risk-bar"><div class="risk-fill low"></div></div><span style="font-size:12px;color:var(--text3)">Service failure — refund when definition met</span></div>
+  <div class="story-card">
+    <h2>🎬 Scenario Story</h2>
+    <div class="story-panels">
+      <div class="sp sp-blue"><div class="sp-emoji">📤</div><div class="sp-step">Step 1</div><div class="sp-title">Order Shipped</div><div class="sp-desc">Tracking shows "In Transit" and customer waits</div></div>
+      <div class="sp sp-grey"><div class="sp-emoji">⏳</div><div class="sp-step">Step 2</div><div class="sp-title">Days Pass...</div><div class="sp-desc">No further scans. Last update was days ago.</div></div>
+      <div class="sp sp-amber"><div class="sp-emoji">❓</div><div class="sp-step">Step 3</div><div class="sp-title">No Delivery</div><div class="sp-desc">Customer calls. Package never arrived.</div></div>
+    </div>
+    <div class="story-scenario"><strong>Real Scenario:</strong> Sarah ordered a $180 dress using standard shipping. It's been <em>11 business days</em> since the last scan — "Departed Facility." She calls Care saying the package never arrived. Care sends the NPR claim to you. What do you do?</div>
+    <div class="story-row">
+      <div class="story-box"><h3>🧠 What Happened?</h3><ul><li>Carrier accepted the package</li><li>Package disappeared in transit</li><li>No delivery confirmation exists</li><li>NOT the customer's fault</li></ul></div>
+      <div class="story-box"><h3>🔎 Analyst Thinking</h3><p>Confirm genuinely lost (not delayed). Check time frame vs. shipping method. Look for alternative tracking. Carrier exception statuses bypass wait periods entirely.</p></div>
+    </div>
+  </div>
+  <div class="section-title">Full Workflow</div>
+  <div class="workflow-card">
+    <div class="wf-step"><div class="wf-num">01</div><div class="wf-body"><div class="wf-title">Confirm Shipping Method &amp; Time Frame</div><div class="wf-desc">Overnight/2-Day = 2 BD. Standard = 9 BD. Verify the threshold has been reached before acting.</div><div class="wf-why"><strong>Why:</strong> A package in transit is NOT lost. Do not approve if still within the window.</div></div></div>
+    <div class="wf-step"><div class="wf-num">02</div><div class="wf-body"><div class="wf-title">Check Tracking Status on Carrier Website</div><div class="wf-desc">Note last scan, location, date, and any exception messages. Key exception statuses: "unable to locate," "delivery exception," "damaged/contact sender," "lost in transit."</div><div class="wf-tool">📦 NOM / DS / Archiver</div><div class="wf-why"><strong>Why:</strong> Exception statuses qualify for IMMEDIATE approval — no time frame needed.</div></div></div>
+    <div class="wf-step"><div class="wf-num">03</div><div class="wf-body"><div class="wf-title">Check XBR for Existing Refund</div><div class="wf-desc">Confirm no refund has already been processed on this order or claim.</div><div class="wf-tool">🔍 XBR</div></div></div>
+    <div class="wf-step"><div class="wf-num">04</div><div class="wf-body"><div class="wf-title">Search for Alternative Tracking Numbers</div><div class="wf-desc">Check WM, NOM, Archiver, DR. For high-dollar jewelry, check High Dollar Jewelry dashboard. If not found, email FC: 808pacrsrch@[company].com</div><div class="wf-tool">📋 WM / NOM / Archiver</div><div class="wf-why"><strong>Why:</strong> Alternate tracking may show delivery — which changes the decision entirely.</div></div></div>
+    <div class="wf-step"><div class="wf-num">05</div><div class="wf-body"><div class="wf-title">Decide &amp; Communicate</div><div class="wf-desc">Approve if lost. Use "Order in Transit – Late Not Lost" if still within time frame. Misdirect if item is returnable.</div><div class="wf-tool">📧 CFS/DR - DR - Generic Approval</div></div></div>
+  </div>
+  <div class="section-title">Decision Logic</div>
+  <table class="dtable"><tr><th>Condition</th><th>Decision</th><th>Template</th></tr><tr><td>No scan beyond time frame</td><td class="d-approve">APPROVE</td><td>Generic Approval</td></tr><tr><td>Still within transit window</td><td class="d-pending">PENDING</td><td>Order in Transit – Late Not Lost</td></tr><tr><td>Exception status (unable to locate / lost in transit)</td><td class="d-approve">APPROVE IMMEDIATELY</td><td>Generic Approval — no time frame needed</td></tr><tr><td>Item is returnable</td><td>MISDIRECT</td><td>Follow misdirect process</td></tr></table>
+  <div class="memory"><div class="memory-icon">🧠</div><p>Lost Package = NO delivery scan beyond the shipping method threshold. Exception statuses bypass the wait. Service Failure = cannot deny when definition is met.</p></div>
+</div>
+
+<!-- ===== RETURN TO DROP SHIP ===== -->
+<div id="page-drop-ship" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero service"><div class="hero-tag">Service Failure NPR</div><h1>🔄 NPR Return to Drop Ship</h1><p>Package marked undeliverable and returning to vendor or fulfillment center. Location of destination determines the action taken.</p><div class="hero-badges"><span class="badge badge-green">LOW RISK</span><span class="badge badge-service">Service Failure</span></div></div>
+  <div class="risk-meter"><span class="risk-label-text low">LOW RISK</span><div class="risk-bar"><div class="risk-fill low"></div></div></div>
+  <div class="story-card">
+    <h2>🎬 Scenario Story</h2>
+    <div class="story-panels">
+      <div class="sp sp-blue"><div class="sp-emoji">📦</div><div class="sp-step">Step 1</div><div class="sp-title">Order Shipped</div><div class="sp-desc">Package dispatched to customer's address</div></div>
+      <div class="sp sp-red"><div class="sp-emoji">🚫</div><div class="sp-step">Step 2</div><div class="sp-title">Undeliverable</div><div class="sp-desc">Carrier marks it undeliverable — return to sender</div></div>
+      <div class="sp sp-amber"><div class="sp-emoji">🏭</div><div class="sp-step">Step 3</div><div class="sp-title">Returning...</div><div class="sp-desc">Goes back to store or vendor FC. Who refunds?</div></div>
+    </div>
+    <div class="story-scenario"><strong>Real Scenario:</strong> A customer's $340 dress is marked "Undeliverable — Return to Sender" and is heading back to <em>FC code 569</em> (vendor). Customer never received it and wants a refund. Store or vendor destination changes everything.</div>
+    <div class="story-row">
+      <div class="story-box"><h3>🧠 What Happened?</h3><ul><li>Carrier couldn't deliver — address issue or not home</li><li>Package returning to sender</li><li>Customer never received goods</li><li>Nordstrom owes a refund</li></ul></div>
+      <div class="story-box"><h3>🔎 The Key Question</h3><p>Where is it returning to? A <strong>store</strong> will handle its own refund. A <strong>vendor/FC</strong> cannot — so DR must act. FC codes 599, 569, 659, 489 = vendor/FC.</p></div>
+    </div>
+  </div>
+  <div class="section-title">Full Workflow</div>
+  <div class="workflow-card">
+    <div class="wf-step"><div class="wf-num">01</div><div class="wf-body"><div class="wf-title">Confirm Tracking Shows Undeliverable + Return</div><div class="wf-desc">Verify carrier tracking explicitly shows "undeliverable — return to sender."</div></div></div>
+    <div class="wf-step"><div class="wf-num">02</div><div class="wf-body"><div class="wf-title">Identify Destination Address</div><div class="wf-desc">Is it returning to a Store address OR a Vendor/FC address? Check FC codes: <strong>599, 569, 659, 489 = Vendor/FC</strong>. Any store address = store handles refund.</div><div class="wf-why"><strong>Why:</strong> Vendors/FCs cannot auto-issue customer refunds — DR must act. Stores have their own process.</div></div></div>
+    <div class="wf-step"><div class="wf-num">03</div><div class="wf-body"><div class="wf-title">Apply Location Rule or 14 BD Override</div><div class="wf-desc">Store → Close case, note that store processes refund upon receipt. Vendor/FC → Process refund as NPR. No movement for 14+ BD (any destination) → Overturn NPR regardless.</div><div class="wf-tool">📧 NORD - Refund Credit Issued</div></div></div>
+  </div>
+  <div class="section-title">Decision Logic</div>
+  <table class="dtable"><tr><th>Scenario</th><th>Decision</th><th>Template</th></tr><tr><td>Returning to Store</td><td class="d-pending">CLOSE CASE</td><td>Note: store processes upon receipt</td></tr><tr><td>Returning to Vendor/FC (599, 569, 659, 489)</td><td class="d-approve">APPROVE</td><td>NORD - Refund Credit Issued</td></tr><tr><td>No movement 14+ BD (any destination)</td><td class="d-approve">APPROVE</td><td>NORD - Refund Credit Issued</td></tr></table>
+  <div class="memory"><div class="memory-icon">🧠</div><p>Store = let store handle it. Vendor FC (599/569/659/489) = process NPR immediately. No movement 14 BD = approve regardless of destination.</p></div>
+</div>
+
+<!-- ===== UNABLE TO REROUTE ===== -->
+<div id="page-reroute" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero service"><div class="hero-tag">Service Failure NPR</div><h1>🗺️ NPR Unable to Reroute</h1><p>Customer contacted before delivery to redirect their package. Reroute was attempted but failed — package delivered to wrong address and customer cannot retrieve it.</p><div class="hero-badges"><span class="badge badge-green">LOW RISK</span><span class="badge badge-service">Service Failure</span></div></div>
+  <div class="risk-meter"><span class="risk-label-text low">LOW RISK</span><div class="risk-bar"><div class="risk-fill low"></div></div></div>
+  <div class="story-card">
+    <h2>🎬 Scenario Story</h2>
+    <div class="story-panels">
+      <div class="sp sp-blue"><div class="sp-emoji">📞</div><div class="sp-step">Step 1</div><div class="sp-title">Customer Calls</div><div class="sp-desc">Before delivery — asks to change address</div></div>
+      <div class="sp sp-amber"><div class="sp-emoji">❌</div><div class="sp-step">Step 2</div><div class="sp-title">Reroute Fails</div><div class="sp-desc">Attempted but package went to old address anyway</div></div>
+      <div class="sp sp-red"><div class="sp-emoji">😞</div><div class="sp-step">Step 3</div><div class="sp-title">Can't Retrieve</div><div class="sp-desc">Customer moved — ex-roommate won't return it</div></div>
+    </div>
+    <div class="story-scenario"><strong>Real Scenario:</strong> A customer moved 3 weeks ago and called <em>before delivery</em> to reroute their $270 order. The reroute failed and it delivered to their old apartment. Their ex-roommate has the package and won't return it. Forter shows no data manipulation.</div>
+    <div class="story-row">
+      <div class="story-box"><h3>🧠 What Happened?</h3><ul><li>Customer acted proactively and correctly</li><li>Reroute process itself failed</li><li>Package at wrong address — not retrievable</li><li>Business process failed the customer</li></ul></div>
+      <div class="story-box"><h3>🔎 Analyst Thinking</h3><p>Verify reroute was requested BEFORE delivery. Check Innovis for address history if going to old address. Check Forter for data manipulation — some fraudsters stage reroute claims.</p></div>
+    </div>
+  </div>
+  <div class="section-title">Full Workflow</div>
+  <div class="workflow-card">
+    <div class="wf-step"><div class="wf-num">01</div><div class="wf-body"><div class="wf-title">Confirm Contact Was BEFORE Delivery</div><div class="wf-desc">Review Gladly notes confirming the reroute request was made before the package was delivered.</div><div class="wf-why"><strong>Why:</strong> Reroute requests after delivery don't qualify for this NPR type.</div></div></div>
+    <div class="wf-step"><div class="wf-num">02</div><div class="wf-body"><div class="wf-title">Check Innovis (If Going to Old Address)</div><div class="wf-desc">Verify address history to confirm the old address is legitimately associated with the customer.</div><div class="wf-tool">🔍 Innovis</div></div></div>
+    <div class="wf-step"><div class="wf-num">03</div><div class="wf-body"><div class="wf-title">Review Forter Connections</div><div class="wf-desc">Look for data manipulation or suspicious relationship between bill/ship addresses.</div><div class="wf-tool">🛡️ Forter</div></div></div>
+    <div class="wf-step"><div class="wf-num">04</div><div class="wf-body"><div class="wf-title">Assess Retrieval + Decide</div><div class="wf-desc">If customer CANNOT retrieve from old address: approve. Note: if Chargeback exists on current order, advise customer to contact bank for all NPRs.</div><div class="wf-tool">📧 CFS/DR - DR - Wrong Addy Approved</div></div></div>
+  </div>
+  <div class="warn-box"><strong>⚠️ Chargeback Note:</strong> If a Chargeback exists on the current order, advise the customer to contact their bank for all NPRs — do not process independently.</div>
+  <div class="section-title">Decision Logic</div>
+  <table class="dtable"><tr><th>Condition</th><th>Decision</th></tr><tr><td>Reroute before delivery, failed, cannot retrieve</td><td class="d-approve">APPROVE — Wrong Addy Approved</td></tr><tr><td>Reroute requested AFTER delivery</td><td>NOT ELIGIBLE — different process</td></tr><tr><td>Forter data manipulation found</td><td class="d-deny">DENY — investigate further</td></tr></table>
+  <div class="memory"><div class="memory-icon">🧠</div><p>Reroute must be requested BEFORE delivery. Innovis confirms address history. Forter checks for fraud staging. Can't retrieve = approve.</p></div>
+</div>
+
+<!-- ===== MISLABELED ===== -->
+<div id="page-mislabel" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero service"><div class="hero-tag">Service Failure NPR</div><h1>🏷️ NPR Mislabeled Package</h1><p>Label is addressed to the customer correctly, but the item inside and the packing slip belong to a completely different customer — a fulfillment error.</p><div class="hero-badges"><span class="badge badge-green">LOW RISK</span><span class="badge badge-service">Service Failure</span></div></div>
+  <div class="risk-meter"><span class="risk-label-text low">LOW RISK</span><div class="risk-bar"><div class="risk-fill low"></div></div></div>
+  <div class="story-card">
+    <h2>🎬 Scenario Story</h2>
+    <div class="story-panels">
+      <div class="sp sp-green"><div class="sp-emoji">📬</div><div class="sp-step">Step 1</div><div class="sp-title">Box Arrives</div><div class="sp-desc">Label is correct — customer's name &amp; address</div></div>
+      <div class="sp sp-amber"><div class="sp-emoji">😕</div><div class="sp-step">Step 2</div><div class="sp-title">Wrong Contents</div><div class="sp-desc">Inside: different item + packing slip for "Robert J."</div></div>
+      <div class="sp sp-blue"><div class="sp-emoji">🔍</div><div class="sp-step">Step 3</div><div class="sp-title">FC Error Found</div><div class="sp-desc">Two orders mixed up in the warehouse</div></div>
+    </div>
+    <div class="story-scenario"><strong>Real Scenario:</strong> A customer receives a box with their label, but inside finds men's shoes they didn't order, with a packing slip for "Robert J." They ordered a handbag. A fulfillment mix-up. Check Forter to ensure it's not staged.</div>
+    <div class="story-row">
+      <div class="story-box"><h3>🧠 What Happened?</h3><ul><li>Two orders incorrectly packaged at FC</li><li>Customer A received Customer B's items</li><li>Label correct, contents wrong + wrong packing slip</li><li>Nordstrom operational error — refund owed</li></ul></div>
+      <div class="story-box"><h3>🔎 Analyst Thinking</h3><p>Verify the customer has provided item details / packing slip info. Check Forter for any link between the two orders or persons — fraudsters sometimes stage mislabeled claims between linked accounts.</p></div>
+    </div>
+  </div>
+  <div class="section-title">Full Workflow</div>
+  <div class="workflow-card">
+    <div class="wf-step"><div class="wf-num">01</div><div class="wf-body"><div class="wf-title">Collect Details About Received Package</div><div class="wf-desc">Confirm customer can describe the wrong item and that the packing slip is addressed to a different customer.</div></div></div>
+    <div class="wf-step"><div class="wf-num">02</div><div class="wf-body"><div class="wf-title">Check Forter Connections Between Orders</div><div class="wf-desc">Review relationship between the two orders and two customers. Look for data manipulation.</div><div class="wf-tool">🛡️ Forter Connections</div><div class="wf-why"><strong>Why:</strong> Linked accounts staging a mislabeled claim is a known fraud pattern.</div></div></div>
+    <div class="wf-step"><div class="wf-num">03</div><div class="wf-body"><div class="wf-title">Process &amp; Communicate</div><div class="wf-desc">If no Forter red flags: approve with NORD - Refund Credit Issued. Document findings in notes.</div></div></div>
+  </div>
+  <div class="section-title">Decision Logic</div>
+  <table class="dtable"><tr><th>Condition</th><th>Decision</th></tr><tr><td>Clear mislabeled, no Forter link, first claim</td><td class="d-approve">APPROVE — NORD Refund Credit Issued</td></tr><tr><td>Forter connections between two orders/persons</td><td class="d-deny">INVESTIGATE FURTHER / DENY</td></tr></table>
+  <div class="memory"><div class="memory-icon">🧠</div><p>Mislabeled = label correct, contents wrong + different packing slip. Always check Forter connections between the two orders before processing.</p></div>
+</div>
+
+<!-- ===== STOLEN ===== -->
+<div id="page-stolen" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero abuse"><div class="hero-tag">Potential Abuse NPR</div><h1>🚨 NPR Stolen Package</h1><p>Tracking shows delivered (with VPOD valid or invalid), but the customer claims the package was never received — or it was delivered to the wrong/old address.</p><div class="hero-badges"><span class="badge badge-red">HIGH RISK</span><span class="badge badge-abuse">Potential Abuse</span><span class="badge badge-yellow">Full History Check Required</span></div></div>
+  <div class="risk-meter"><span class="risk-label-text high">HIGH RISK</span><div class="risk-bar"><div class="risk-fill high"></div></div><span style="font-size:12px;color:var(--text3)">NPR history + Forter connections are primary decision drivers</span></div>
+  <div class="story-card">
+    <h2>🎬 Scenario Story</h2>
+    <div class="story-panels">
+      <div class="sp sp-green"><div class="sp-emoji">📦✅</div><div class="sp-step">Step 1</div><div class="sp-title">Carrier: Delivered</div><div class="sp-desc">Tracking shows delivered. VPOD photo taken.</div></div>
+      <div class="sp sp-amber"><div class="sp-emoji">🚪❓</div><div class="sp-step">Step 2</div><div class="sp-title">Customer: Missing</div><div class="sp-desc">"I did NOT receive the package."</div></div>
+      <div class="sp sp-red"><div class="sp-emoji">⚖️</div><div class="sp-step">Step 3</div><div class="sp-title">Conflict Case</div><div class="sp-desc">Genuine theft? Or potential abuse? You decide.</div></div>
+    </div>
+    <div class="story-scenario"><strong>Real Scenario:</strong> A customer claims their $450 boots were stolen. Tracking shows delivered with a valid VPOD at their address. They have <em>3 prior approved stolen claims</em> in 18 months, a Forter-linked fraud identity, and a Return Rate of 88%. What do you do?</div>
+    <div class="story-row">
+      <div class="story-box"><h3>🧠 What Happened?</h3><ul><li>Carrier confirms delivery ✅</li><li>Customer denies receiving ❌</li><li>This creates a conflict case</li><li>Either genuine theft OR potential abuse</li></ul></div>
+      <div class="story-box"><h3>🔎 Analyst Thinking</h3><p>This is NOT a service failure. It's a <strong>disputed delivery</strong>. VPOD validity + NPR history across ALL emails + Forter connections = your three decision pillars. History is the primary evidence base.</p></div>
+    </div>
+  </div>
+  <div class="section-title">Full Workflow</div>
+  <div class="workflow-card">
+    <div class="wf-step"><div class="wf-num">01</div><div class="wf-body"><div class="wf-title">Check Tracking Status &amp; VPOD</div><div class="wf-desc">Valid VPOD at customer's address = strong evidence of delivery. Invalid VPOD (wrong address in photo) = supports customer's claim.</div><div class="wf-tool">📦 Carrier Website / NOM</div></div></div>
+    <div class="wf-step"><div class="wf-num">02</div><div class="wf-body"><div class="wf-title">Check XBR for NPR Decline Reason</div><div class="wf-desc">Review why model declined and any prior refund actions on this order.</div><div class="wf-tool">🔍 XBR</div></div></div>
+    <div class="wf-step"><div class="wf-num">03</div><div class="wf-body"><div class="wf-title">Run NPR Search Tool — Search ALL Emails</div><div class="wf-desc">Search every email in the Gladly profile. Also check NPR history on orders linked to ship address in Forter connections.</div><div class="wf-tool">🔎 NPR Search Tool</div><div class="wf-why"><strong>Why:</strong> Multiple Gladly profiles or linked accounts hide true claim count. Searching all emails reveals the real pattern.</div></div></div>
+    <div class="wf-step"><div class="wf-num">04</div><div class="wf-body"><div class="wf-title">Review Forter Connections</div><div class="wf-desc">Look for: data manipulation, linked fraud identities, bill/ship address relationships, negative feedback in previous orders.</div><div class="wf-tool">🛡️ Forter Decision Touchpoints + Identities</div></div></div>
+    <div class="wf-step"><div class="wf-num">05</div><div class="wf-body"><div class="wf-title">Check Return Rate</div><div class="wf-desc">RR must NOT exceed 90% for approval consideration.</div><div class="wf-tool">📊 RR Tool</div></div></div>
+    <div class="wf-step"><div class="wf-num">06</div><div class="wf-body"><div class="wf-title">Decide, Document &amp; Communicate</div><div class="wf-desc">Mention NPR reason AND your findings in notes. Address the customer's query. If carrier delivered to wrong address: use NORD - Refund Credit Issued instead.</div><div class="wf-tool">📧 CFS/DR - DR - Stolen Approved / Deny Stolen/ILOP</div></div></div>
+  </div>
+  <div class="section-title">Red Flags — Stolen</div>
+  <div class="rf-grid">
+    <div class="rf-card"><div class="rf-icon">📍</div><div class="rf-title">Valid VPOD at Customer Address</div><div class="rf-desc">Strong evidence of delivery. Claiming theft after valid VPOD + NPR history = suspicious.</div></div>
+    <div class="rf-card"><div class="rf-icon">🔗</div><div class="rf-title">Forter Fraud Identity Link</div><div class="rf-desc">Account linked to known fraud identities or flagged entities in Forter connections.</div></div>
+    <div class="rf-card"><div class="rf-icon">📋</div><div class="rf-title">3+ Prior Stolen Claims</div><div class="rf-desc">Pattern of stolen claims, especially within 18 months. Search all emails.</div></div>
+    <div class="rf-card"><div class="rf-icon">📊</div><div class="rf-title">Return Rate ≥90%</div><div class="rf-desc">High RR combined with NPR history = strong indicator of systematic abuse.</div></div>
+  </div>
+  <div class="section-title">Decision Logic</div>
+  <table class="dtable"><tr><th>Condition</th><th>Decision</th><th>Template</th></tr><tr><td>First claim, clean history, invalid VPOD</td><td class="d-approve">APPROVE</td><td>DR - Stolen Approved</td></tr><tr><td>Multiple claims, Forter flags, high RR</td><td class="d-deny">DENY</td><td>DR - Deny Stolen/ILOP or Deny 2</td></tr><tr><td>Carrier delivered to wrong address</td><td class="d-approve">APPROVE</td><td>NORD - Refund Credit Issued</td></tr><tr><td>Upheld 4+ times, 5+ year customer, good spend</td><td>DENY + CALLBACK</td><td>Add to Call Back request — clarify by phone</td></tr></table>
+  <div class="memory"><div class="memory-icon">🧠</div><p>Stolen = delivered but not received. VPOD validity + NPR history across ALL emails + Forter connections = your three pillars. History is the primary source for denial decisions.</p></div>
+</div>
+
+<!-- ===== LOST RETURN ===== -->
+<div id="page-lost-rtn" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero abuse"><div class="hero-tag">Potential Abuse NPR</div><h1>📬 NPR Lost Return</h1><p>Customer mailed a return but it never arrived — either no tracking at all, or tracking shows picked up but not delivered to the fulfillment center. 14 BD threshold is critical.</p><div class="hero-badges"><span class="badge badge-red">HIGH RISK</span><span class="badge badge-abuse">Potential Abuse</span></div></div>
+  <div class="risk-meter"><span class="risk-label-text high">HIGH RISK</span><div class="risk-bar"><div class="risk-fill high"></div></div></div>
+  <div class="story-card">
+    <h2>🎬 Scenario Story</h2>
+    <div class="story-panels">
+      <div class="sp sp-green"><div class="sp-emoji">📮</div><div class="sp-step">Step 1</div><div class="sp-title">Return Mailed</div><div class="sp-desc">Customer says they mailed items back weeks ago</div></div>
+      <div class="sp sp-grey"><div class="sp-emoji">⏳</div><div class="sp-step">Step 2</div><div class="sp-title">No Refund Yet</div><div class="sp-desc">14+ business days passed. No credit issued.</div></div>
+      <div class="sp sp-amber"><div class="sp-emoji">❓</div><div class="sp-step">Step 3</div><div class="sp-title">Where Is It?</div><div class="sp-desc">Tracking stopped. Package lost in transit?</div></div>
+    </div>
+    <div class="story-scenario"><strong>Real Scenario:</strong> A customer says they mailed back $600 in clothing <em>20 BD ago</em> but never received a refund. No tracking number provided. Their profile shows 6 prior NPR claims including 2 previous lost returns. Forter shows linked email accounts with similar return patterns.</div>
+    <div class="story-row">
+      <div class="story-box"><h3>🧠 What Happened?</h3><ul><li>Return mailed (or claimed mailed)</li><li>Package either lost in transit or never sent</li><li>14 BD threshold not yet reached = too early</li><li>History determines if genuine or abuse</li></ul></div>
+      <div class="story-box"><h3>🔎 Analyst Thinking</h3><p>The 14 BD threshold is non-negotiable. After that: NPR history + return dashboards + Forter connections drive the decision. High-value claims may warrant Pitney Bowes weight check with supervisor approval.</p></div>
+    </div>
+  </div>
+  <div class="section-title">Full Workflow</div>
+  <div class="workflow-card">
+    <div class="wf-step"><div class="wf-num">01</div><div class="wf-body"><div class="wf-title">Check Return Tracking + 14 BD Threshold</div><div class="wf-desc">If within 14 BD: MD to care, note customer must wait. If beyond 14 BD: proceed with review.</div><div class="wf-why"><strong>Why:</strong> 14 BD is the qualifying threshold. Claiming before this window doesn't meet Lost Return definition.</div></div></div>
+    <div class="wf-step"><div class="wf-num">02</div><div class="wf-body"><div class="wf-title">Check XBR + All Return Dashboards</div><div class="wf-desc">Review return history dashboards and return excel sheet for faulty returns. Check XBR for prior refunds.</div><div class="wf-tool">🔍 XBR / Return Excel / Dashboards</div></div></div>
+    <div class="wf-step"><div class="wf-num">03</div><div class="wf-body"><div class="wf-title">Run NPR Search Tool — ALL Emails</div><div class="wf-desc">Search all emails in Gladly profile. Look for pattern of lost return claims across all profiles.</div><div class="wf-tool">🔎 NPR Search Tool</div></div></div>
+    <div class="wf-step"><div class="wf-num">04</div><div class="wf-body"><div class="wf-title">Check Forter Connections</div><div class="wf-desc">Look for data manipulation, linked accounts with similar return abuse patterns.</div><div class="wf-tool">🛡️ Forter</div></div></div>
+    <div class="wf-step"><div class="wf-num">05</div><div class="wf-body"><div class="wf-title">High-Value: Pitney Bowes Check</div><div class="wf-desc">For high-value claims where package was delivered/picked up: check with seniors/sup to create PB case to verify return weight.</div><div class="wf-tool">📦 Pitney Bowes</div></div></div>
+    <div class="wf-step"><div class="wf-num">06</div><div class="wf-body"><div class="wf-title">Decide &amp; Document</div><div class="wf-desc">Use appropriate template. Mention findings in notes. Address customer query in response.</div></div></div>
+  </div>
+  <div class="section-title">Decision Logic</div>
+  <table class="dtable"><tr><th>Condition</th><th>Decision</th><th>Template</th></tr><tr><td>Within 14 BD</td><td class="d-pending">PENDING</td><td>MD to care — customer must wait</td></tr><tr><td>Beyond 14 BD, first lost return, clean history</td><td class="d-approve">APPROVE R1</td><td>Lost RTN Approved R1</td></tr><tr><td>Second incident, same reason</td><td class="d-approve">APPROVE R2</td><td>Lost RTN Approved R2</td></tr><tr><td>Multiple prior, Forter flags</td><td class="d-deny">DENY</td><td>Lost RTN Denied or Denied 2</td></tr><tr><td>Rejected return</td><td class="d-deny">DENY</td><td>RTN - Unacceptable Rejected</td></tr></table>
+  <div class="memory"><div class="memory-icon">🧠</div><p>Lost Return = mailed back 14+ BD ago with no refund. 14 BD threshold is the gate. History across ALL emails + Forter = primary basis for denial. PB weight check for high-value edge cases.</p></div>
+</div>
+
+<!-- ===== LOST RETURN FC ===== -->
+<div id="page-lost-rtn-fc" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero abuse"><div class="hero-tag">Potential Abuse NPR</div><h1>🏭 NPR Lost Return — Delivered to FC</h1><p>Return tracking confirms delivery to a Fulfillment Center, but the return has not been processed. Internal failure — shifts blame to operations, not carrier.</p><div class="hero-badges"><span class="badge badge-yellow">MEDIUM RISK</span><span class="badge badge-abuse">Potential Abuse</span></div></div>
+  <div class="risk-meter"><span class="risk-label-text med">MEDIUM</span><div class="risk-bar"><div class="risk-fill med"></div></div></div>
+  <div class="story-card">
+    <h2>🎬 Scenario Story</h2>
+    <div class="story-panels">
+      <div class="sp sp-blue"><div class="sp-emoji">📮</div><div class="sp-step">Step 1</div><div class="sp-title">Return Shipped</div><div class="sp-desc">Customer mailed return with tracking</div></div>
+      <div class="sp sp-green"><div class="sp-emoji">🏭✅</div><div class="sp-step">Step 2</div><div class="sp-title">FC Confirms Receipt</div><div class="sp-desc">Tracking shows delivered to fulfillment center</div></div>
+      <div class="sp sp-red"><div class="sp-emoji">💳❌</div><div class="sp-step">Step 3</div><div class="sp-title">No Refund Issued</div><div class="sp-desc">FC received it but never processed the return</div></div>
+    </div>
+    <div class="story-scenario"><strong>Real Scenario:</strong> A customer returned a $350 coat. Tracking confirms delivery to FC Seattle 25 days ago, but the refund hasn't posted. Unlike a Lost Return, the FC scan <em>proves receipt</em>. This is an internal processing failure.</div>
+    <div class="story-row">
+      <div class="story-box"><h3>🧠 What's Different?</h3><ul><li>FC tracking confirms receipt ✅</li><li>Issue is internal processing failure</li><li>Stronger approval case than regular Lost Return</li><li>Still check NPR history + Forter</li></ul></div>
+      <div class="story-box"><h3>🔎 Analyst Thinking</h3><p>The FC scan is your evidence. The return arrived but wasn't processed — that's Nordstrom's failure. Same review process as Lost Return but with a confirmed receipt to support the customer.</p></div>
+    </div>
+  </div>
+  <div class="section-title">Decision Logic</div>
+  <table class="dtable"><tr><th>Condition</th><th>Decision</th><th>Template</th></tr><tr><td>FC delivery confirmed, no prior abuse</td><td class="d-approve">APPROVE R1</td><td>Lost RTN Approved R1</td></tr><tr><td>FC confirmed, second incident</td><td class="d-approve">APPROVE R2</td><td>Lost RTN Approved R2</td></tr><tr><td>Pattern abuse despite FC scan</td><td class="d-deny">DENY</td><td>Lost RTN Denied</td></tr></table>
+  <div class="memory"><div class="memory-icon">🧠</div><p>Lost Return-FC = tracking proves FC received it. Internal processing failure. Stronger approval case than regular Lost Return, but NPR history still reviewed.</p></div>
+</div>
+
+<!-- ===== ILOP ===== -->
+<div id="page-ilop" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero abuse"><div class="hero-tag">Potential Abuse NPR</div><h1>📭 NPR ILOP — Item Left Out of Package</h1><p>Customer received a package that was empty or had items missing. Samples and gift-with-purchase items are excluded. Package weight in WM is your most powerful forensic tool.</p><div class="hero-badges"><span class="badge badge-red">HIGH RISK</span><span class="badge badge-abuse">Potential Abuse</span><span class="badge badge-yellow">Weight Check = Key Evidence</span></div></div>
+  <div class="risk-meter"><span class="risk-label-text high">HIGH RISK</span><div class="risk-bar"><div class="risk-fill high"></div></div></div>
+  <div class="story-card">
+    <h2>🎬 Scenario Story</h2>
+    <div class="story-panels">
+      <div class="sp sp-blue"><div class="sp-emoji">📦</div><div class="sp-step">Step 1</div><div class="sp-title">Package Arrives</div><div class="sp-desc">Customer opens box — but items are missing</div></div>
+      <div class="sp sp-red"><div class="sp-emoji">📭</div><div class="sp-step">Step 2</div><div class="sp-title">Empty or Partial</div><div class="sp-desc">One or more ordered items not present</div></div>
+      <div class="sp sp-purple"><div class="sp-emoji">⚖️</div><div class="sp-step">Step 3</div><div class="sp-title">Weight Check</div><div class="sp-desc">WM weight vs. carrier weight = forensic proof</div></div>
+    </div>
+    <div class="story-scenario"><strong>Real Scenario:</strong> A customer ordered a $280 wallet and $90 belt. They claim only the belt was inside — wallet is missing. WM weight: <em>0.8 lbs</em>. Carrier website: <em>0.8 lbs</em>. Belt weighs ~0.5 lbs, wallet ~0.3 lbs. Combined = 0.8 lbs. Both were in the box. This is their 3rd ILOP claim.</div>
+    <div class="story-row">
+      <div class="story-box"><h3>🧠 What Happened?</h3><ul><li>Package delivered as confirmed</li><li>Customer claims item(s) missing inside</li><li>Could be genuine FC packing error</li><li>OR fabricated claim — weight reveals truth</li></ul></div>
+      <div class="story-box"><h3>🔎 The Weight Test</h3><p>Compare WM outbound weight vs. carrier website weight vs. expected item weights. If weights match all items = items were present at dispatch. This is forensic evidence.</p></div>
+    </div>
+  </div>
+  <div class="section-title">Full Workflow</div>
+  <div class="workflow-card">
+    <div class="wf-step"><div class="wf-num">01</div><div class="wf-body"><div class="wf-title">Check Tracking &amp; Alternative Tracking</div><div class="wf-desc">Verify delivery. Check NOM/DS/WM for alternate tracking numbers.</div><div class="wf-tool">📦 Carrier / NOM / DS / WM</div></div></div>
+    <div class="wf-step"><div class="wf-num">02</div><div class="wf-body"><div class="wf-title">⚖️ CRITICAL: Check Package Weight</div><div class="wf-desc">Pull WM outbound weight. Compare to carrier website weight. Then compare to expected weight of ALL ordered items combined.</div><div class="wf-tool">⚖️ WM + Carrier Website</div><div class="wf-why"><strong>Why:</strong> Weight match = both items were in the box at dispatch. This is your single most powerful evidence point for ILOP claims.</div></div></div>
+    <div class="wf-step"><div class="wf-num">03</div><div class="wf-body"><div class="wf-title">Check XBR + NPR Search Tool (All Emails)</div><div class="wf-desc">Review decline reason. Search all emails for ILOP history. Also check ship address in Forter.</div><div class="wf-tool">🔍 XBR + NPR Search Tool</div></div></div>
+    <div class="wf-step"><div class="wf-num">04</div><div class="wf-body"><div class="wf-title">Check Forter + Return Rate</div><div class="wf-desc">Look for data manipulation, linked ILOP accounts. Verify RR ≤90%.</div><div class="wf-tool">🛡️ Forter + RR Tool</div></div></div>
+    <div class="wf-step"><div class="wf-num">05</div><div class="wf-body"><div class="wf-title">Decide &amp; Document</div><div class="wf-desc">Document weight comparison explicitly in notes. State your findings clearly.</div></div></div>
+  </div>
+  <div class="danger-box"><strong>🚨 Key Rule:</strong> If WM weight matches carrier weight AND matches combined weight of ALL ordered items — the items WERE in the box when shipped. Strong grounds for denial when combined with NPR history.</div>
+  <div class="section-title">Decision Logic</div>
+  <table class="dtable"><tr><th>Condition</th><th>Decision</th><th>Template</th></tr><tr><td>First ILOP, weight discrepancy, clean history</td><td class="d-approve">APPROVE</td><td>DR - ILOP Approved</td></tr><tr><td>Weight match + NPR history</td><td class="d-deny">DENY</td><td>Deny Stolen/ILOP</td></tr><tr><td>Forter manipulation + history</td><td class="d-deny">DENY</td><td>Deny Stolen/ILOP 2</td></tr></table>
+  <div class="memory"><div class="memory-icon">🧠</div><p>ILOP = empty or partial package. Weight in WM vs. carrier = forensic proof. Weight match means items were shipped. History + weight match = deny.</p></div>
+</div>
+
+<!-- ===== DAMAGE ===== -->
+<div id="page-damage" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero abuse"><div class="hero-tag">Potential Abuse NPR</div><h1>💥 NPR Damage / Broken</h1><p>Item arrived broken, cracked, or leaking and cannot safely be returned. ONLY applies to non-returnable items — if the item can be mailed back, it must be returned normally.</p><div class="hero-badges"><span class="badge badge-yellow">MEDIUM RISK</span><span class="badge badge-abuse">Potential Abuse</span></div></div>
+  <div class="risk-meter"><span class="risk-label-text med">MEDIUM</span><div class="risk-bar"><div class="risk-fill med"></div></div></div>
+  <div class="story-card">
+    <h2>🎬 Scenario Story</h2>
+    <div class="story-panels">
+      <div class="sp sp-blue"><div class="sp-emoji">📦</div><div class="sp-step">Step 1</div><div class="sp-title">Package Arrives</div><div class="sp-desc">Customer opens box expecting their order</div></div>
+      <div class="sp sp-red"><div class="sp-emoji">💔</div><div class="sp-step">Step 2</div><div class="sp-title">Damaged Inside</div><div class="sp-desc">Cracked, broken, leaking — unusable &amp; unsafe to mail</div></div>
+      <div class="sp sp-amber"><div class="sp-emoji">🔄❓</div><div class="sp-step">Step 3</div><div class="sp-title">Can They Return?</div><div class="sp-desc">Returnable = normal return. Non-returnable = NPR.</div></div>
+    </div>
+    <div class="story-scenario"><strong>Real Scenario:</strong> A customer's $180 perfume arrived with the bottle cracked and leaking — clearly unsafe to mail back. They want a refund without returning it. Is this a legitimate NPR Damage claim? First step: check returnable vs. non-returnable.</div>
+    <div class="story-row">
+      <div class="story-box"><h3>🧠 The Critical Check</h3><ul><li>Is the item <strong>returnable</strong>? → Misdirect to Care</li><li>Is the item <strong>non-returnable</strong>? → Continue as NPR</li><li>Safety hazard (liquid, broken glass) = non-returnable</li><li>Broken zipper on bag = returnable (mail it)</li></ul></div>
+      <div class="story-box"><h3>🔎 Analyst Thinking</h3><p>The returnable determination overrides everything. Only after confirming non-returnable do you review NPR history. High-value + multiple prior claims = request photo evidence of damage first.</p></div>
+    </div>
+  </div>
+  <div class="section-title">Full Workflow</div>
+  <div class="workflow-card">
+    <div class="wf-step"><div class="wf-num">01</div><div class="wf-body"><div class="wf-title">Check Final Sale Status</div><div class="wf-desc">Is the disputed item final sale? Double-check NPR history for prior claims with final sale items.</div></div></div>
+    <div class="wf-step"><div class="wf-num">02</div><div class="wf-body"><div class="wf-title">Returnable vs. Non-Returnable Determination</div><div class="wf-desc">RETURNABLE: MD back to Care — customer can return normally. NON-RETURNABLE only: continue with damage NPR review.</div><div class="wf-why"><strong>Why:</strong> NPR Damage only applies to items that genuinely cannot be safely mailed (sharp shards, leaking liquids, etc.). Everything else should be returned.</div></div></div>
+    <div class="wf-step"><div class="wf-num">03</div><div class="wf-body"><div class="wf-title">Request Photo (High Value + History)</div><div class="wf-desc">For high-value items AND customers with multiple NPR claims: request clear photo of damaged item before processing.</div><div class="wf-why"><strong>Why:</strong> Prevents fraud on expensive items where customers falsely claim damage.</div></div></div>
+    <div class="wf-step"><div class="wf-num">04</div><div class="wf-body"><div class="wf-title">Check NPR History (All Emails) + Decide</div><div class="wf-desc">Search all emails. Document findings. Use appropriate template.</div><div class="wf-tool">📧 DR - Damaged/Broken Approved 1 or 2</div></div></div>
+  </div>
+  <div class="section-title">Decision Logic</div>
+  <table class="dtable"><tr><th>Condition</th><th>Decision</th><th>Template</th></tr><tr><td>Item is RETURNABLE</td><td>MISDIRECT</td><td>Back to Care — normal return process</td></tr><tr><td>Non-returnable, first claim, confirmed damage</td><td class="d-approve">APPROVE</td><td>Damaged/Broken Approved</td></tr><tr><td>Non-returnable, high value + history, photo confirmed</td><td class="d-approve">APPROVE</td><td>Damaged/Broken Approved 2</td></tr><tr><td>Photo requested, awaiting response</td><td class="d-pending">PENDING</td><td>Await photo before deciding</td></tr></table>
+  <div class="memory"><div class="memory-icon">🧠</div><p>Damage = non-returnable, safety-hazard items ONLY. Returnable = misdirect to Care. High value + history = request photo evidence first. Returnability is the gate.</p></div>
+</div>
+
+<!-- ===== FRAUD: STOLEN BANK CARD ===== -->
+<div id="page-fraud-sbc" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero fraud"><div class="hero-tag">Fraud Type</div><h1>💳 Stolen Bank Card</h1><p>The true cardholder's (TCH) bank card is used without their knowledge. TCH typically has the physical card and is completely unaware. Fraudster uses card data stolen from a breach, skimmer, or social engineering.</p><div class="hero-badges"><span class="badge badge-red">HIGH RISK</span><span class="badge badge-fraud">Fraud Type</span></div></div>
+  <div class="story-card">
+    <h2>🎬 Scenario Story</h2>
+    <div class="story-panels">
+      <div class="sp sp-red"><div class="sp-emoji">💳🔓</div><div class="sp-step">Step 1</div><div class="sp-title">Card Data Stolen</div><div class="sp-desc">Fraudster obtained card number, exp, CVV from breach</div></div>
+      <div class="sp sp-orange"><div class="sp-emoji">🛒</div><div class="sp-step">Step 2</div><div class="sp-title">Fraudulent Order</div><div class="sp-desc">Guest checkout. New account. Alternate ship address.</div></div>
+      <div class="sp sp-amber"><div class="sp-emoji">😱</div><div class="sp-step">Step 3</div><div class="sp-title">TCH Unaware</div><div class="sp-desc">Real cardholder still has their card. Sees charge later.</div></div>
+    </div>
+    <div class="story-scenario"><strong>Real Scenario:</strong> An order comes in via guest checkout for $620 in designer sneakers. Billing address is AVS Y, but the name doesn't cross-reference at that address. Shipping goes to a completely different person at an alternate address. IP is from a different state with no history. Email is 2 days old.</div>
+  </div>
+  <div class="section-title">Key Identification Signals</div>
+  <div class="signal-grid">
+    <div class="signal-card bad"><div class="signal-title">🔴 Fraud Indicators</div><ul><li>Guest checkout or account &lt;3 months old</li><li>AVS Y but name doesn't verify at billing address</li><li>Alternate shipping name/address — can't connect to TCH</li><li>IP doesn't match billing location, no prior history</li><li>Email is new, doesn't make sense, or doesn't exist</li><li>High-risk/designer merchandise</li><li>Possible test order before larger fraud</li><li>Possible reroute fraud attempt</li><li>Suspicious activity in Forter connections</li></ul></div>
+    <div class="signal-card good"><div class="signal-title">🟢 What Still Looks Good (but check carefully)</div><ul><li>AVS Y billing match — but note: AVS does NOT check the billing name</li><li>Card verifies at billing address in Ekata — fraudster may have all billing info</li><li>History exists — if &lt;3 months, it may be manufactured</li></ul></div>
+  </div>
+  <div class="section-title">Research Workflow</div>
+  <div class="workflow-card">
+    <div class="wf-step"><div class="wf-num">01</div><div class="wf-body"><div class="wf-title">Check AVS Response in Forter</div><div class="wf-desc">Green = billing matches bank. Yellow/Slash = zip only. Red X = no match. Gray = international (no AVS). AVS does NOT check billing name — a fraudster can have the right address without the right name.</div><div class="wf-tool">🛡️ Forter Transaction — AVS</div></div></div>
+    <div class="wf-step"><div class="wf-num">02</div><div class="wf-body"><div class="wf-title">Verify TCH Identity in Ekata</div><div class="wf-desc">Does TCH cross-reference at billing address? At phone? Try to connect billing person to alternate shipping address. Can't connect = fraud indicator.</div><div class="wf-tool">🔍 Ekata (White Pages Pro)</div></div></div>
+    <div class="wf-step"><div class="wf-num">03</div><div class="wf-body"><div class="wf-title">Review Forter Connections</div><div class="wf-desc">Multiple account IDs, emails, IPs connected? Unusual connections suggest fraud network. Check for chargeback claims linked to persona.</div><div class="wf-tool">🛡️ Forter Connections</div></div></div>
+    <div class="wf-step"><div class="wf-num">04</div><div class="wf-body"><div class="wf-title">Assess Merchandise + History</div><div class="wf-desc">Is merchandise high-risk/designer? Does history exist &gt;3 months? Does purchase pattern match?</div><div class="wf-tool">📋 CSP Purchase History</div></div></div>
+    <div class="wf-step"><div class="wf-num">05</div><div class="wf-body"><div class="wf-title">Decide + Submit Forter Feedback</div><div class="wf-desc">If fraud confirmed: submit negative feedback in Forter, enter CC Fraud notes in Gladly, close task. If valid: contact customer to confirm and advise them to cancel bank dispute.</div></div></div>
+  </div>
+  <div class="section-title">Decision Logic</div>
+  <table class="dtable"><tr><th>Finding</th><th>Decision</th><th>Action</th></tr><tr><td>Multiple fraud flags, can't connect TCH to ship</td><td class="d-deny">FRAUD — BAD ORDER</td><td>Negative Forter feedback, CC Fraud notes, try to RTS merchandise</td></tr><tr><td>Attributes verify, consistent history, behavior makes sense</td><td class="d-approve">VALID — GOOD ORDER</td><td>Contact customer to cancel bank dispute</td></tr><tr><td>Fraud CB claim found</td><td>CB PROCESS</td><td>Send Confirm Fraud Email</td></tr><tr><td>Non-fraud CB reason</td><td>CB PROCESS</td><td>Submit Contact Inquiry Form</td></tr></table>
+  <div class="memory"><div class="memory-icon">🧠</div><p>Stolen Bank Card = TCH has physical card but data is stolen. Guest checkout + new email + can't connect TCH to ship address + IP mismatch = primary signals. AVS Y alone doesn't clear the order.</p></div>
+</div>
+
+<!-- ===== FRAUD: ATO ===== -->
+<div id="page-fraud-ato" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero fraud"><div class="hero-tag">Fraud Type</div><h1>🔐 Account Take Over (ATO)</h1><p>An existing customer's established online account is accessed without their knowledge. Fraudster gained login credentials and hijacked a legitimate account with purchase history &gt;3 months.</p><div class="hero-badges"><span class="badge badge-red">HIGH RISK</span><span class="badge badge-fraud">Fraud Type</span></div></div>
+  <div class="story-card">
+    <h2>🎬 Scenario Story</h2>
+    <div class="story-panels">
+      <div class="sp sp-red"><div class="sp-emoji">🔐💀</div><div class="sp-step">Step 1</div><div class="sp-title">Account Compromised</div><div class="sp-desc">Fraudster gains login via phishing or breach</div></div>
+      <div class="sp sp-purple"><div class="sp-emoji">👤→👥</div><div class="sp-step">Step 2</div><div class="sp-title">Attributes Changed</div><div class="sp-desc">New email, new ship address, possibly new billing</div></div>
+      <div class="sp sp-orange"><div class="sp-emoji">📦🏃</div><div class="sp-step">Step 3</div><div class="sp-title">Orders Ship to Fraudster</div><div class="sp-desc">High-value orders to new alternate address</div></div>
+    </div>
+    <div class="story-scenario"><strong>Real Scenario:</strong> An established 3-year account suddenly shows: a password change last week, a new email added, 4 orders placed in 2 days to a new ship address — all high-value designer items. The real customer's billing info still verifies in Ekata. Forter Logins shows multiple IPs in 3 days.</div>
+  </div>
+  <div class="section-title">ATO Key Identification Signals</div>
+  <div class="expandable open"><div class="expand-hdr" onclick="toggleExpand(this)">🔴 ATO with Bank Card on File (saved card used) <span class="expand-arrow">▼</span></div><div class="expand-body"><ul style="padding:12px 0 4px 20px;display:flex;flex-direction:column;gap:5px"><li style="font-size:13px;color:var(--text2)">Billing is often AVS Y with correct billing name and address</li><li style="font-size:13px;color:var(--text2)">TCH will cross-reference at billing address in Ekata</li><li style="font-size:13px;color:var(--text2)">New alternate shipping address — can't connect TCH to it</li><li style="font-size:13px;color:var(--text2)">Manipulated shipping address</li><li style="font-size:13px;color:var(--text2)">IP doesn't make sense to billing — no prior history with this IP</li><li style="font-size:13px;color:var(--text2)">High-risk merchandise — no prior history with this type/value</li><li style="font-size:13px;color:var(--text2)">Possible new email added to account by fraudster</li><li style="font-size:13px;color:var(--text2)">Possible reroute fraud (RR Fraud)</li><li style="font-size:13px;color:var(--text2)">Suspicious Forter activity — multiple logins, IPs, MFA triggers</li></ul></div></div>
+  <div class="expandable"><div class="expand-hdr" onclick="toggleExpand(this)">🔴 ATO with New/Different Bank Card Added <span class="expand-arrow">▼</span></div><div class="expand-body"><ul style="padding:12px 0 4px 20px;display:flex;flex-direction:column;gap:5px"><li style="font-size:13px;color:var(--text2)">New billing name and address on account — can't connect to original account holder</li><li style="font-size:13px;color:var(--text2)">Billing may or may not be AVS Y</li><li style="font-size:13px;color:var(--text2)">New alternate shipping address added</li><li style="font-size:13px;color:var(--text2)">New email on account that doesn't make sense to account holder</li><li style="font-size:13px;color:var(--text2)">IP doesn't make sense to any known customer location</li><li style="font-size:13px;color:var(--text2)">High-risk merchandise, no prior purchase history for this type</li></ul></div></div>
+  <div class="section-title">Forter Logins — What to Look For</div>
+  <div class="card"><h3>🔍 Forter Identities: Logins</h3><ul><li>Multiple IPs within a few days to a week window — flag</li><li>Excessive logins outside the customer's normal behavior — flag</li><li>MFA (multi-factor authenticator) prompted — check if triggered by real customer or fraudster</li><li>Login activity from a new device/location immediately before order velocity = ATO signal</li></ul></div>
+  <div class="section-title">Decision Logic</div>
+  <table class="dtable"><tr><th>Scenario</th><th>Decision</th></tr><tr><td>Old attributes verify to customer, new card + new ship → orders placed</td><td class="d-approve">Customer is VICTIM — positive feedback with supervisor confirmation</td></tr><tr><td>Credential change + new ship + high-risk merch + no TCH connection</td><td class="d-deny">ATO FRAUD — negative feedback, CC Fraud notes, attempt RTS</td></tr><tr><td>Risky velocity with password/CC change before burst</td><td class="d-deny">LIKELY ATO — escalate, check Forter logins for confirmation</td></tr></table>
+  <div class="memory"><div class="memory-icon">🧠</div><p>ATO = established account hijacked. Key signals: password/email change + new ship address + high-risk merch + no TCH connection to new addresses. Old attributes verifying to customer = they may be the victim, not the fraudster.</p></div>
+</div>
+
+<!-- ===== FRAUD: RR FRAUD ===== -->
+<div id="page-fraud-rr" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero fraud"><div class="hero-tag">Fraud Type</div><h1>📍 Reroute Fraud (RR Fraud)</h1><p>Fraudster places an order using a legitimate billing address, then contacts Care before or after shipment to redirect the package to their actual location — bypassing AVS entirely.</p><div class="hero-badges"><span class="badge badge-red">HIGH RISK</span><span class="badge badge-fraud">Fraud Type</span></div></div>
+  <div class="story-card">
+    <h2>🎬 Scenario Story</h2>
+    <div class="story-panels">
+      <div class="sp sp-blue"><div class="sp-emoji">📋✅</div><div class="sp-step">Step 1</div><div class="sp-title">AVS Y Order</div><div class="sp-desc">Billing matches bank. Looks like a good order.</div></div>
+      <div class="sp sp-orange"><div class="sp-emoji">📞🔄</div><div class="sp-step">Step 2</div><div class="sp-title">Reroute Request</div><div class="sp-desc">Chat/call to Care: "Please change my ship address."</div></div>
+      <div class="sp sp-red"><div class="sp-emoji">🏃💰</div><div class="sp-step">Step 3</div><div class="sp-title">Fraud Delivery</div><div class="sp-desc">Package redirected to fraudster's actual location</div></div>
+    </div>
+    <div class="story-scenario"><strong>Real Scenario:</strong> An order comes in: AVS Y, billing and shipping match, looks clean. After shipment, a chat comes in requesting to change the shipping address to a different city entirely. The new address can't be connected to the cardholder. IP from the chat is from yet another location. Classic RR Fraud.</div>
+  </div>
+  <div class="section-title">Key Identification Signals</div>
+  <div class="signal-grid">
+    <div class="signal-card bad"><div class="signal-title">🔴 RR Fraud Indicators</div><ul><li>AVS Y billing and shipping — order looks clean initially</li><li>TCH cross-references at address (that's the trick)</li><li>High-risk or "fraudy" merchandise</li><li>IP doesn't make sense to billing address, no history using it</li><li>Email doesn't make sense to TCH — new or non-existent</li><li>Chat/call specifically requesting address change</li><li>New ship address with special characters or manipulated formatting</li><li>2nd address line used to redirect (different city/zip)</li><li>Suspicious Forter activity</li></ul></div>
+    <div class="signal-card good"><div class="signal-title">🟡 Why This Is Tricky</div><ul><li>AVS Y gives false sense of security — fraudster used real billing address</li><li>TCH verifies at billing — because it IS the TCH's address (stolen card)</li><li>Order looked clean until reroute request</li><li>Timing of reroute request (before or after ship) is key data point</li></ul></div>
+  </div>
+  <div class="info-box"><strong>Manipulated Address Example:</strong> Fraudster puts real address on line 1, then adds on line 2: "Detroit 48127 / Cedar Rapids, IA 52404" — carrier reads line 2 as the delivery destination, bypassing the verified billing address entirely.</div>
+  <div class="section-title">Decision Logic</div>
+  <table class="dtable"><tr><th>Finding</th><th>Decision</th></tr><tr><td>Reroute request + can't connect TCH to new address + suspicious IP</td><td class="d-deny">RR FRAUD — deny reroute, attempt to RTS if shipped</td></tr><tr><td>Customer verified, has history to new address, makes sense</td><td class="d-approve">VALID REROUTE — process with care</td></tr></table>
+  <div class="memory"><div class="memory-icon">🧠</div><p>RR Fraud = AVS Y order that looks clean, then a reroute request comes in. The reroute to an unconnectable address is the red flag. Watch for manipulated address formatting in the 2nd address line.</p></div>
+</div>
+
+<!-- ===== FRAUD: TEST ORDER ===== -->
+<div id="page-fraud-test" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero fraud"><div class="hero-tag">Fraud Type</div><h1>🧪 Test Order</h1><p>The first order placed by a fraudster — a small-dollar attempt to verify that the stolen card and persona will pass through both the issuing bank and the fraud detection system before larger fraud orders follow.</p><div class="hero-badges"><span class="badge badge-yellow">MEDIUM RISK</span><span class="badge badge-fraud">Fraud Type</span><span class="badge badge-red">Precursor to Large Fraud</span></div></div>
+  <div class="story-card">
+    <h2>🎬 Scenario Story</h2>
+    <div class="story-panels">
+      <div class="sp sp-teal"><div class="sp-emoji">🧪</div><div class="sp-step">Step 1</div><div class="sp-title">Small Test Order</div><div class="sp-desc">Low-value item. Fraudster "testing the waters."</div></div>
+      <div class="sp sp-green"><div class="sp-emoji">✅</div><div class="sp-step">Step 2</div><div class="sp-title">Order Goes Through</div><div class="sp-desc">Passes bank &amp; fraud system. Fraudster confirmed.</div></div>
+      <div class="sp sp-red"><div class="sp-emoji">💰💰💰</div><div class="sp-step">Step 3</div><div class="sp-title">Large Fraud Next</div><div class="sp-desc">Multiple high-value orders placed immediately after.</div></div>
+    </div>
+    <div class="story-scenario"><strong>Real Scenario:</strong> A guest account places a $12 purchase (a single pair of socks). The next day, 3 orders follow in rapid succession: $480 designer sneakers, $620 handbag, $390 jacket — all to the same alternate shipping address. The first order was the test.</div>
+  </div>
+  <div class="section-title">Key Characteristics</div>
+  <div class="card"><h3>🧪 What Makes It a Test Order?</h3><ul><li>1st order placed by fraudster — verifying card and system will allow it</li><li>Often for a small dollar-valued item (but not always)</li><li>May or may not use billing address as shipping address</li><li>Followed by velocity of larger orders in short succession</li><li>Same account ID, device, or email across all orders</li><li>All orders to alternate ship address (different from billing)</li></ul></div>
+  <div class="info-box"><strong>📌 Why This Matters:</strong> Identifying a test order allows you to flag the ENTIRE persona before the large fraud orders ship. Forter connections between the small order and the larger orders following it are key. If you can identify the test, you can prevent all subsequent orders.</div>
+  <div class="section-title">Decision Logic</div>
+  <table class="dtable"><tr><th>Finding</th><th>Decision</th></tr><tr><td>Small order followed by high-value velocity, same persona, alt ship</td><td class="d-deny">FLAG ALL ORDERS — submit negative Forter feedback on all</td></tr><tr><td>Small order with no velocity, single incident</td><td>MONITOR — check other fraud flags before deciding</td></tr></table>
+  <div class="memory"><div class="memory-icon">🧠</div><p>Test Order = small first order to verify the card works. Always look for what comes next — rapid high-value orders to the same alt ship address are the tell. Catching the test stops the entire fraud chain.</p></div>
+</div>
+
+<!-- ===== FRAUD: MANIPULATED ADDRESS ===== -->
+<div id="page-fraud-manip" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero fraud"><div class="hero-tag">Fraud Type</div><h1>🔤 Manipulated Shipping Address</h1><p>Fraudster uses a non-standard address format or adds a second address line with a different city/zip to redirect delivery while maintaining the appearance of a legitimate address.</p><div class="hero-badges"><span class="badge badge-red">HIGH RISK</span><span class="badge badge-fraud">Fraud Type</span></div></div>
+  <div class="story-card">
+    <h2>🎬 Scenario Story</h2>
+    <div class="story-panels">
+      <div class="sp sp-blue"><div class="sp-emoji">📍</div><div class="sp-step">Step 1</div><div class="sp-title">Real-Looking Address</div><div class="sp-desc">Line 1 looks legitimate and verifiable</div></div>
+      <div class="sp sp-red"><div class="sp-emoji">🔤⚠️</div><div class="sp-step">Step 2</div><div class="sp-title">Hidden Manipulation</div><div class="sp-desc">Special characters OR line 2 has different city/zip</div></div>
+      <div class="sp sp-orange"><div class="sp-emoji">🗺️❌</div><div class="sp-step">Step 3</div><div class="sp-title">Fraud Redirect</div><div class="sp-desc">Carrier delivers to line 2 destination instead</div></div>
+    </div>
+    <div class="story-scenario"><strong>Real Scenario:</strong> Order shipping address shows: "7700 18th St SW" on line 1 (real, verifiable address), then line 2 shows "<em>Detroit 48127 / Cedar Rapids, IA 52404</em>" — the carrier reads the second line and delivers to Iowa. The billing verified, but the package went to the fraudster.</div>
+  </div>
+  <div class="section-title">Manipulation Examples</div>
+  <div class="grid-2">
+    <div class="card"><h3>Example 1: Special Characters</h3><div class="code-block">8%3#7/2 N#W 6.8-t/h S-t.reet<br>Vz-EP-30013<br>D.O-R.A-L, FL 33166</div><p style="font-size:12px;color:var(--text2);margin-top:8px">Non-standard characters inserted throughout the address. Does not follow standard US formatting. Carrier may interpret differently than what's displayed.</p></div>
+    <div class="card"><h3>Example 2: Second Line Redirect</h3><div class="code-block">7700 18th St SW<br>Detroit 48127<br>Cedar Rapids, IA 52404</div><p style="font-size:12px;color:var(--text2);margin-top:8px">Real address on line 1. Line 2 contains entirely different city and zip code — carrier delivers to the line 2 location instead of line 1.</p></div>
+  </div>
+  <div class="section-title">How to Detect</div>
+  <div class="card"><h3>🔍 Detection Checklist</h3><ul><li>Does address use non-standard US formatting? (punctuation, special characters)</li><li>Does line 2 contain a city name, zip code, or address different from line 1?</li><li>Does Google search of the address return anything suspicious?</li><li>Does Ekata/Innovis verify the TCH at the address on line 1 — but not line 2?</li><li>Is the stated city/state inconsistent with the IP or billing location?</li><li>Check Forter connections for other orders with similarly structured addresses</li></ul></div>
+  <div class="section-title">Decision Logic</div>
+  <table class="dtable"><tr><th>Finding</th><th>Decision</th></tr><tr><td>Manipulated address confirmed + can't connect TCH to line 2 location</td><td class="d-deny">FRAUD — RTS if possible, negative Forter feedback</td></tr><tr><td>Formatting quirk but address verifies and customer has history</td><td>REVIEW — check all other fraud signals before deciding</td></tr></table>
+  <div class="memory"><div class="memory-icon">🧠</div><p>Manipulated Address = non-standard formatting OR line 2 contains a different city/zip to redirect the carrier. Check BOTH lines of any address that looks unusual. Special characters are always a red flag.</p></div>
+</div>
+
+<!-- ===== FRAUD ORDER CANCELLATION ===== -->
+<div id="page-fraud-cancel" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero fraud"><div class="hero-tag">Fraud Operations</div><h1>🕵️ Fraud — Order Cancellations</h1><p>Orders automatically cancelled by the fraud detection system (AFC). Analyst reviews the specific fraud category flagged and determines if the order is genuine or confirms the fraud decision.</p><div class="hero-badges"><span class="badge badge-red">HIGH RISK</span><span class="badge badge-fraud">AFC Cancellation Review</span></div></div>
+  <div class="section-title">Fraud Cancellation Categories</div>
+  <div class="expandable open"><div class="expand-hdr" onclick="toggleExpand(this)">🔴 Suspicious Behavior — Change in Customer Attributes / Data Manipulation <span class="expand-arrow">▼</span></div><div class="expand-body"><div class="workflow-card" style="margin-top:12px">
+    <div class="wf-step"><div class="wf-num">01</div><div class="wf-body"><div class="wf-title">Check CSP — Confirm AFC Cancellation</div><div class="wf-desc">Confirm the order was cancelled by AFC (Automated Fraud Control).</div></div></div>
+    <div class="wf-step"><div class="wf-num">02</div><div class="wf-body"><div class="wf-title">Validate Customer Attributes</div><div class="wf-desc">Check Ekata, Innovis, TPS, Spydialer, Google. Try to link bill/ship customer if addresses differ.</div><div class="wf-tool">🔍 Ekata / Innovis / TPS / Spydialer</div></div></div>
+    <div class="wf-step"><div class="wf-num">03</div><div class="wf-body"><div class="wf-title">Forter Connections — Data Manipulation</div><div class="wf-desc">Look for linked fraud orders, negative feedback on previous orders under stolen payment.</div><div class="wf-tool">🛡️ Forter</div></div></div>
+    <div class="wf-step"><div class="wf-num">04</div><div class="wf-body"><div class="wf-title">Check Open Chargeback Claims</div><div class="wf-desc">Fraud CB → send Confirm Fraud Email. Non-fraud CB → submit Contact Inquiry Form.</div></div></div>
+  </div></div></div>
+  <div class="expandable"><div class="expand-hdr" onclick="toggleExpand(this)">🟡 Risky Velocity — Large Number of Orders in Short Span <span class="expand-arrow">▼</span></div><div class="expand-body"><div style="padding:12px 0"><p style="font-size:13px;color:var(--text2);line-height:1.6">Check Forter account activity for any <strong>password or credit card changes BEFORE the velocity began</strong>. A burst of orders after credentials changed = ATO indicator. Same steps as Suspicious Behavior above, with additional check of Forter Logins for multiple IPs in short window.</p></div></div></div>
+  <div class="expandable"><div class="expand-hdr" onclick="toggleExpand(this)">🔵 Suspected Account Take Over — Shopper ID Compromised <span class="expand-arrow">▼</span></div><div class="expand-body"><div style="padding:12px 0"><ul style="font-size:13px;color:var(--text2);padding-left:18px;display:flex;flex-direction:column;gap:6px"><li>Check if customer was ATO victim in previous orders — most attributes would have changed</li><li>If NEW orders placed with new card BUT same old attributes that verify to customer → customer is likely the VICTIM</li><li>In such scenarios: positive feedback possible WITH supervisor confirmation</li><li>Check Forter Logins: multiple IPs, MFA triggered = ATO evidence</li></ul></div></div></div>
+  <div class="expandable"><div class="expand-hdr" onclick="toggleExpand(this)">⚫ Abusive Declines — Policy Breach / Merchant Blacklist <span class="expand-arrow">▼</span></div><div class="expand-body"><div style="padding:12px 0"><ul style="font-size:13px;color:var(--text2);padding-left:18px;display:flex;flex-direction:column;gap:6px"><li>Check customer research log with customer attributes linked in Forter</li><li>Look for prior negative feedback under policy breach or blacklisted accounts</li><li>If no negative feedback found: submit Forter Inquiry Form</li><li>Once Forter confirms link with IV number or email connected to cutoff: send Cut Off Customer template</li><li>If Forter provides connections but can't confirm link: submit Forter Inquiry Form (Need More Info)</li></ul></div></div></div>
+  <div class="section-title">Decision Templates</div>
+  <table class="dtable"><tr><th>Finding</th><th>Decision</th><th>Template</th></tr><tr><td>Cannot verify attributes</td><td class="d-pending">NEED MORE INFO</td><td>FRAUD - Further Verification Needed</td></tr><tr><td>Order verified as legitimate</td><td class="d-approve">POSITIVE FEEDBACK</td><td>FRAUD - Forter Insult</td></tr><tr><td>Insufficient Forter feedback</td><td class="d-escalate">ESCALATE</td><td>FRAUD - Forter Escalation Sent</td></tr><tr><td>Confirmed cutoff / blacklisted</td><td class="d-deny">CUT OFF</td><td>FRAUD - Cut Off Customer</td></tr></table>
+  <div class="warn-box"><strong>⚠️ Important:</strong> Do NOT Force Approve on first contact. If the order looks genuine after multiple customer contacts, proceed with force approve AND inform supervisor.</div>
+</div>
+
+<!-- ===== VALIDATION ===== -->
+<div id="page-validation" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero fraud"><div class="hero-tag">Fraud Operations</div><h1>✅ Validation Fraud Check</h1><p>Manual review checklist for orders flagged for validation before release or cancellation confirmation.</p></div>
+  <div class="section-title">Validation Checklist</div>
+  <div class="grid-2">
+    <div class="card"><h3 style="color:var(--service)">✅ DO's</h3><ul><li>FF address + new account + non-risky merch + email 3+ months old → release order (unless stolen payment reported recently)</li><li>Always document in Validation notes: CB forms submitted, Merchant Blacklist emails sent</li><li>Link bill/ship customer via Innovis when addresses differ</li><li>Check IP — cable vs. wireless before flagging location mismatch</li></ul></div>
+    <div class="card"><h3 style="color:var(--red)">❌ DON'Ts</h3><ul><li>Do NOT mark fraud for orders with no history — every cancellation creates a permanent gap in legitimate history building</li><li>Do NOT cancel just because IP is from different state — verify cable vs. wireless first</li><li>Do NOT consider IP if it is wireless/VOIP</li></ul></div>
+  </div>
+  <div class="section-title">Good Order vs. Bad Order</div>
+  <div class="grid-2">
+    <div class="card"><h3 style="color:var(--service)">🟢 Good Order Signals</h3><ul><li>History older than 3 months to same shipping address</li><li>History to store location</li><li>Billing matches bank (AVS green)</li><li>Email established 6+ months</li><li>Device ID established + same previous ship address</li><li>Geolocation makes sense to billing</li><li>IP matches billing/ship location (cable)</li></ul></div>
+    <div class="card"><h3 style="color:var(--red)">🔴 Bad Order Signals</h3><ul><li>Email is new or doesn't make sense</li><li>Pickup location doesn't match where customer lives</li><li>Multiple orders cancelled/not reviewed by Forter</li><li>Multiple orders in &lt;3 months for same persona</li><li>Connected to known fraud trends</li><li>IP linked to other suspicious orders</li><li>Geolocation doesn't make sense</li><li>AVS mismatch</li></ul></div>
+  </div>
+</div>
+
+<!-- ===== RED FLAGS ENGINE ===== -->
+<div id="page-red-flags" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero module"><div class="hero-tag">Core Training Module</div><h1>🚩 Red Flags Engine</h1><p>Six categories of red flags that signal potential NPR abuse. Each flag is explained with context, examples, and analyst action.</p></div>
+  <div class="expandable open"><div class="expand-hdr" onclick="toggleExpand(this)">🚩 Flag 1: Restriction Under 1 Year <span class="expand-arrow">▼</span></div><div class="expand-body"><div class="danger-box" style="margin-top:12px"><strong>Definition:</strong> Customer received a restriction communication within the past 12 months and is filing another NPR claim of the same type.</div><p style="font-size:13px;color:var(--text2);line-height:1.65;padding:8px 0">A restriction is a formal warning advising the customer how to protect themselves. When a new claim follows within 1 year — especially the same NPR type — the restriction had no deterrent effect, suggesting the claims were never genuine.</p><div class="warn-box"><strong>Example:</strong> Restriction issued March 2024 after 2 lost package claims. New lost package claim filed October 2024. The 7-month gap triggers this flag.</div></div></div>
+  <div class="expandable"><div class="expand-hdr" onclick="toggleExpand(this)">🚩 Flag 2: High Value Claims ($1,000+) <span class="expand-arrow">▼</span></div><div class="expand-body"><div class="danger-box" style="margin-top:12px"><strong>Definition:</strong> NPR claim involves items totaling $1,000+. Requires heightened scrutiny.</div><p style="font-size:13px;color:var(--text2);line-height:1.65;padding:8px 0">Item price alone does NOT warrant denial if it matches the customer's typical shopping behavior. But a customer whose average purchase is $45 suddenly claiming $1,200 in stolen luxury goods = price incongruence + no behavioral baseline.</p><div class="warn-box"><strong>Key Rule:</strong> Item type/price does not hold weight on a decision IF it is part of the customer's typical shopping behavior. Evaluate against their history.</div></div></div>
+  <div class="expandable"><div class="expand-hdr" onclick="toggleExpand(this)">🚩 Flag 3: Increasing Claim Pattern <span class="expand-arrow">▼</span></div><div class="expand-body"><div class="danger-box" style="margin-top:12px"><strong>Definition:</strong> Frequency and/or value of NPR claims escalating over time. Fraudsters start small to identify approval thresholds, then escalate.</div><div class="warn-box" style="margin-top:8px"><strong>Example:</strong> 2022: 1 lost pkg ($80) → 2023: 2 stolen claims ($300, $450) → 2024: 3 ILOP claims ($600, $800, $1,200). Escalating frequency AND value = clear manipulation pattern.</div></div></div>
+  <div class="expandable"><div class="expand-hdr" onclick="toggleExpand(this)">🚩 Flag 4: Claims Exceed Purchases <span class="expand-arrow">▼</span></div><div class="expand-body"><div class="danger-box" style="margin-top:12px"><strong>Definition:</strong> Number or value of NPR claims disproportionate to actual purchase volume or total spend.</div><div class="warn-box" style="margin-top:8px"><strong>Example:</strong> Customer made $900 in purchases in 2024 but filed $700 in NPR claims. 78% claim-to-purchase ratio — nearly all purchases end in a refund claim.</div></div></div>
+  <div class="expandable"><div class="expand-hdr" onclick="toggleExpand(this)">🚩 Flag 5: Forter Cancellation Link <span class="expand-arrow">▼</span></div><div class="expand-body"><div class="danger-box" style="margin-top:12px"><strong>Definition:</strong> Current NPR claim links through Forter connections to orders or accounts flagged/cancelled for fraud.</div><div class="warn-box" style="margin-top:8px"><strong>Example:</strong> Customer's shipping address connects in Forter to 3 other accounts with fraud-cancelled orders. Their device ID was used on 2 of those accounts = likely part of a fraud network.</div></div></div>
+  <div class="expandable"><div class="expand-hdr" onclick="toggleExpand(this)">🚩 Flag 6: Dormant Account with High-Value Claim <span class="expand-arrow">▼</span></div><div class="expand-body"><div class="danger-box" style="margin-top:12px"><strong>Definition:</strong> Account inactive for 12+ months suddenly places high-value orders immediately followed by NPR claims.</div><div class="warn-box" style="margin-top:8px"><strong>Example:</strong> Account inactive since 2021. Dec 2024: 3 orders of $400+ in 2 weeks, all resulting in stolen package claims. Check Forter for password/CC changes before the activity spike = ATO indicator.</div></div></div>
+</div>
+
+<!-- ===== RESTRICTIONS ===== -->
+<div id="page-restrictions" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero module"><div class="hero-tag">Core Training Module</div><h1>⛔ Restrictions</h1><p>Restrictions are formal communications advising customers how to protect themselves. They are key data points in NPR history analysis and primary denial indicators when recent.</p></div>
+  <div class="info-box"><strong>What is a Restriction?</strong> Official verbiage sent to the customer advising them how to protect themselves from future incidents. NOT a denial — it's a warning. A restriction under 1 year is a significant denial indicator.</div>
+  <div class="section-title">Restriction Evaluation Table</div>
+  <table class="dtable"><tr><th>Scenario</th><th>Indicator</th><th>Weight</th><th>Key Questions</th></tr><tr><td>Restriction &lt;6 months, same NPR type</td><td class="d-deny">DENIAL INDICATOR</td><td>Strong</td><td>Has behavior changed? Same claim type?</td></tr><tr><td>Restriction 6–12 months, same NPR type</td><td class="d-deny">DENIAL INDICATOR</td><td>Moderate</td><td>Any claims between restriction and now?</td></tr><tr><td>Restriction &gt;12 months, same type</td><td class="d-approve">APPROVAL POSSIBLE</td><td>Low weight</td><td>History since restriction? Net spend? Relationship length?</td></tr><tr><td>Multiple restrictions across periods</td><td class="d-deny">STRONG DENIAL</td><td>Very Strong</td><td>Pattern is established — repeated warnings ignored</td></tr></table>
+  <div class="section-title">Approval Indicators Despite Recent Restriction</div>
+  <div class="card"><h3>When a Recent Restriction May Not Block Approval</h3><ul><li>Restriction is over 12 months old</li><li>Customer has 5+ year relationship with good NET spend</li><li>Current claim is a DIFFERENT NPR type with clear service failure evidence</li><li>No claims between restriction and current case</li><li>External validation supports the customer's claim (carrier confirmation, FC weight discrepancy)</li></ul></div>
+</div>
+
+<!-- ===== NPR HISTORY ANALYSIS ===== -->
+<div id="page-npr-history" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero module"><div class="hero-tag">Core Training Module</div><h1>📊 NPR History Analysis</h1><p>How to read, interpret, and apply NPR history patterns. History is the primary evidence base for abuse determinations.</p></div>
+  <div class="section-title">Risk Interpretation by Pattern</div>
+  <table class="dtable"><tr><th>Pattern</th><th>Risk</th><th>Interpretation</th><th>Action</th></tr><tr><td>1 claim, first time, 3+ year relationship</td><td class="d-approve" style="color:var(--service)">LOW</td><td>Statistically normal</td><td>Approve if claim verified</td></tr><tr><td>2 same-type claims within 12 months</td><td class="d-escalate">MEDIUM</td><td>Pattern emerging</td><td>Approve with R2 template (restriction language)</td></tr><tr><td>3+ same-type claims within 18 months</td><td class="d-deny">HIGH</td><td>Clear abuse pattern</td><td>Deny — document pattern in notes</td></tr><tr><td>Claims hidden across multiple email profiles</td><td class="d-deny">CRITICAL</td><td>Active fraud — deliberate history concealment</td><td>Deny — document Forter identities used to hide history</td></tr><tr><td>Claims following dormancy + high-value orders</td><td class="d-deny">CRITICAL</td><td>ATO or fraud network activation</td><td>Escalate — check Forter for credential changes</td></tr></table>
+  <div class="section-title">How to Find Hidden NPR History</div>
+  <div class="workflow-card">
+    <div class="wf-step"><div class="wf-num">1</div><div class="wf-body"><div class="wf-title">Search ALL Emails in NPR Tool</div><div class="wf-desc">If Gladly profile has multiple emails, search EACH ONE separately. Hidden history often sits under secondary or old email addresses.</div></div></div>
+    <div class="wf-step"><div class="wf-num">2</div><div class="wf-body"><div class="wf-title">Check NPR History on Ship Address Orders in Forter</div><div class="wf-desc">Forter connections show all orders linked to that shipping address. Linked accounts at same ship address may share a fraud pattern.</div></div></div>
+    <div class="wf-step"><div class="wf-num">3</div><div class="wf-body"><div class="wf-title">Review Forter Decision Touchpoints + Identities</div><div class="wf-desc">Identity changes that coincide with previous NPR claim timing = data manipulation hiding history.</div></div></div>
+  </div>
+</div>
+
+<!-- ===== BEST PRACTICES ===== -->
+<div id="page-best-practices" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero module"><div class="hero-tag">Core Training Module</div><h1>⭐ Best Practices</h1><p>Essential operational guidelines covering research standards, Gladly procedures, and special situations.</p></div>
+  <div class="grid-2">
+    <div class="card"><h3>🎯 Research Decision Rules</h3><ul><li>Item type/price does NOT hold weight IF it matches typical shopping behavior</li><li>ALWAYS use NPR history with problematic patterns as primary source for denial</li><li>ALWAYS make your own decision — even if prior specialist provided findings</li><li>Review Forter Decision Touchpoints for data manipulation hiding history</li><li>Check order is over 30 days old before proceeding as NPR</li></ul></div>
+    <div class="card"><h3>📋 Gladly Documentation</h3><ul><li>Notes required for ALL order &amp; service contacts</li><li>Comments required in ALL tasks before closing</li><li>Merge confirmed duplicate profiles</li><li>Keep household members on SEPARATE profiles</li><li>Do NOT add VOIP/store numbers to profiles — pin the task instead</li><li>Enter note and customer email SEPARATELY (never both tabs open)</li></ul></div>
+  </div>
+  <div class="info-box"><strong>📅 July 2023 Policy Update:</strong> If NPR upheld 4+ times and customer keeps disputing — for customers with 5+ year relationship AND good NET spend: add to Call Back request. Deny the claim but arrange for phone clarification to honor the long-term relationship.</div>
+  <div class="section-title">NPR Time Frame Quick Reference</div>
+  <table class="dtable2"><tr><th>Scenario</th><th>Time Frame</th></tr><tr><td>Lost Package — Standard Shipping</td><td>9 Business Days</td></tr><tr><td>Lost Package — Overnight/2-Day</td><td>2 Business Days</td></tr><tr><td>Lost Return threshold</td><td>14 Business Days since mailed</td></tr><tr><td>SLA to respond to customer</td><td>3 Business Days</td></tr><tr><td>Return to Drop Ship — no movement</td><td>14 Business Days then overturn</td></tr><tr><td>GC cancellation refund to original GC</td><td>~5 minutes</td></tr><tr><td>Credits to closed credit cards</td><td>Up to 6 weeks</td></tr></table>
+</div>
+
+<!-- ===== GLOSSARY ===== -->
+<div id="page-glossary" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero module"><div class="hero-tag">Reference</div><h1>📖 Glossary</h1><p>Complete definitions for every term used in Delivery Research and CFS operations.</p></div>
+  <table class="dtable2">
+    <tr><th>Term</th><th>Definition</th></tr>
+    <tr><td><strong>NPR</strong></td><td>No Product Return — credit or replacement issued without receiving product back</td></tr>
+    <tr><td><strong>VPOD</strong></td><td>Visual Proof of Delivery — photo by driver proving package at correct destination</td></tr>
+    <tr><td><strong>POD</strong></td><td>Proof of Delivery — signature obtained at time of delivery</td></tr>
+    <tr><td><strong>ILOP</strong></td><td>Item Left Out of Package — empty or partial package (samples/GWP excluded)</td></tr>
+    <tr><td><strong>Restriction</strong></td><td>Formal communication advising customer how to protect themselves from future incidents</td></tr>
+    <tr><td><strong>History</strong></td><td>More than one incident of the same NPR reason type</td></tr>
+    <tr><td><strong>All or Nothing Rule</strong></td><td>Multiple affected orders claimed at same time = reviewed as one incident, not individually</td></tr>
+    <tr><td><strong>SLA</strong></td><td>Service Level Agreement — 3 business days from customer contact to communicate decision</td></tr>
+    <tr><td><strong>808 Goodwill</strong></td><td>Online division Goodwill account — source of all NPR refunds</td></tr>
+    <tr><td><strong>RR</strong></td><td>Return Rate — must not exceed 90% for NPR approval consideration</td></tr>
+    <tr><td><strong>AFC</strong></td><td>Automated Fraud Control — system that auto-cancels suspicious orders</td></tr>
+    <tr><td><strong>ATO</strong></td><td>Account Takeover — customer's account accessed by fraudster without knowledge</td></tr>
+    <tr><td><strong>TCH</strong></td><td>True Cardholder — the actual owner of the payment card used on an order</td></tr>
+    <tr><td><strong>CB</strong></td><td>Chargeback — dispute filed through the customer's bank or credit card company</td></tr>
+    <tr><td><strong>AVS</strong></td><td>Address Verification System — checks if billing address matches what bank has on file (NOT the name)</td></tr>
+    <tr><td><strong>EGC</strong></td><td>Electronic Gift Card</td></tr>
+    <tr><td><strong>RR Fraud</strong></td><td>Reroute Fraud — order placed at legitimate address, then redirected via Care contact</td></tr>
+    <tr><td><strong>MFA</strong></td><td>Multi-Factor Authentication — second login verification step</td></tr>
+    <tr><td><strong>BIN</strong></td><td>Bank Identification Number — first 6 digits of card identifying the issuing bank and country</td></tr>
+    <tr><td><strong>BOPUS</strong></td><td>Buy Online, Pick Up in Store</td></tr>
+    <tr><td><strong>FF Address</strong></td><td>Freight Forwarder address — third-party shipping agent address used to forward packages internationally</td></tr>
+    <tr><td><strong>Force Approve</strong></td><td>Manual override to approve/release a fraud-cancelled order — requires supervisor notification</td></tr>
+  </table>
+</div>
+
+<!-- ===== TOOLS ===== -->
+<div id="page-tools" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero module"><div class="hero-tag">System Guide</div><h1>🔧 Tools Reference</h1><p>Every tool used by analysts — what it does, when to use it, and why.</p></div>
+  <div class="section-title">Core Tools</div>
+  <div class="tools-grid">
+    <div class="tool-card"><div class="tool-name">CSP (Care Service Portal)</div><p>Primary order management interface. Check order status, AFC cancellations, refund history, purchase history.</p></div>
+    <div class="tool-card"><div class="tool-name">FORTER</div><p>AI fraud detection. Review Decision Touchpoints, Identities, Connections, Logins, account activity. Key for data manipulation detection.</p></div>
+    <div class="tool-card"><div class="tool-name">NPR Search Tool</div><p>Find full NPR history for a customer. Search ALL emails in Gladly profile. Also check orders at ship address in Forter connections.</p></div>
+    <div class="tool-card"><div class="tool-name">XBR</div><p>View NPR decline reason. Confirm if any refund already processed before making a new decision.</p></div>
+    <div class="tool-card"><div class="tool-name">WM (Warehouse Mgmt)</div><p>Check outbound package weight. Compare against carrier website weight and expected item weights. Critical for ILOP cases.</p></div>
+    <div class="tool-card"><div class="tool-name">Ekata (White Pages Pro)</div><p>Identity verification. Verify if TCH cross-references at billing address, shipping address, phone. Accessed via "White Pages" button in Forter.</p></div>
+    <div class="tool-card"><div class="tool-name">Innovis</div><p>Identity verification for linking bill/ship customers. Check address history. If no record: person has no open/closed accounts at that address.</p></div>
+    <div class="tool-card"><div class="tool-name">NOM / DS / Archiver</div><p>Check for alternative tracking numbers for lost packages. Use alongside carrier website.</p></div>
+    <div class="tool-card"><div class="tool-name">RR Tool (Return Rate)</div><p>Calculate customer Return Rate. Must not exceed 90% for NPR approval consideration.</p></div>
+    <div class="tool-card"><div class="tool-name">Gladly</div><p>CRM platform. Notes + comments required on all tasks. Never have notes and email tabs open simultaneously.</p></div>
+    <div class="tool-card"><div class="tool-name">Pitney Bowes</div><p>International orders and high-value return weight verification. Create cases with supervisor approval for high-value lost return disputes.</p></div>
+    <div class="tool-card"><div class="tool-name">CashStar / PBC</div><p>Gift card platform. Check GC balance, Fraud/Watch status, fund history for GC-related NPRs and fraud cases.</p></div>
+    <div class="tool-card"><div class="tool-name">Spydialer / TPS</div><p>Phone verification. Validate customer phone attributes. Identify pre-paid lines, VOIP, Google Voice (fraud indicators).</p></div>
+    <div class="tool-card"><div class="tool-name">STS (Sales Transaction Search)</div><p>Find older order history not visible in CSP. Used to compare billing/shipping combinations across historical orders.</p></div>
+  </div>
+  <div class="section-title">AVS Response Quick Reference</div>
+  <table class="dtable2"><tr><th>Symbol</th><th>Meaning</th><th>Interpretation</th></tr><tr><td>🟢 Green Check</td><td>AVS Y</td><td>Billing address matches bank. AVS does NOT check billing name.</td></tr><tr><td>🟡 Yellow Slash</td><td>AVS Z</td><td>Zip code matches only. Street address does not. Common with apartments.</td></tr><tr><td>🔴 Red X</td><td>AVS N</td><td>Address and zip do NOT match bank records. High fraud indicator.</td></tr><tr><td>⚫ Gray Dash</td><td>No Response</td><td>No AVS available — typically international banks that don't participate in AVS.</td></tr></table>
+</div>
+
+<!-- ===== PRACTICE MODE ===== -->
+<div id="page-practice" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero module"><div class="hero-tag">Training Mode</div><h1>🎯 Practice Mode</h1><p>20 analyst-level scenarios with randomized question and answer order. Get instant feedback, see your score, review all answers, and retake anytime.</p></div>
+  <div class="practice-wrap">
+    <div class="quiz-header">
+      <div class="quiz-score-lbl">Score: <span id="q-score">0</span> / <span id="q-total">0</span></div>
+      <button class="restart-btn" onclick="initQuiz()">↺ Restart &amp; Shuffle</button>
+    </div>
+    <div class="q-progress-wrap">
+      <div class="q-progress-info"><span id="q-progress-text">Question 1 of 20</span><span id="q-pct-text">0%</span></div>
+      <div class="q-progress-bar"><div class="q-progress-fill" id="q-prog-fill" style="width:0%"></div></div>
+    </div>
+    <div id="q-container"></div>
+    <div id="q-results" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ===== DEPLOY GUIDE ===== -->
+<div id="page-deploy" class="page">
+  <button class="back-btn" onclick="showPage('home')">← Dashboard</button>
+  <div class="hero module"><div class="hero-tag">Deployment</div><h1>🌐 Deploy as a Public URL</h1><p>Host this training system as a real web app — accessible from any browser, laptop, tablet, or phone — for free using GitHub Pages, Netlify, or Vercel.</p></div>
+  <div class="info-box"><strong>💡 This is a single HTML file.</strong> No server, no database, no backend needed. Just upload the file and you get a public URL instantly. Everything runs in the browser.</div>
+  <div class="section-title">Option A — GitHub Pages (Free, Permanent)</div>
+  <div class="deploy-step"><div class="deploy-num">1</div><div class="deploy-body"><h3>Create a free GitHub account</h3><p>Go to <strong>github.com</strong> and sign up. It's free — no credit card needed.</p></div></div>
+  <div class="deploy-step"><div class="deploy-num">2</div><div class="deploy-body"><h3>Create a new repository</h3><p>Click the + icon → "New Repository." Name it anything (e.g., <em>cfs-training</em>). Set it to <strong>Public</strong>. Click "Create Repository."</p></div></div>
+  <div class="deploy-step"><div class="deploy-num">3</div><div class="deploy-body"><h3>Upload the HTML file</h3><p>Click "Add file" → "Upload files." Drag and drop your <strong>CFS_Training_v2.html</strong> file. <strong>Important:</strong> rename it to <code>index.html</code> before uploading.</p></div></div>
+  <div class="deploy-step"><div class="deploy-num">4</div><div class="deploy-body"><h3>Enable GitHub Pages</h3><p>Go to Settings → Pages. Under "Source," select "Deploy from a branch" → select <strong>main</strong> branch → click Save.</p></div></div>
+  <div class="deploy-step"><div class="deploy-num">5</div><div class="deploy-body"><h3>Your URL is live!</h3><p>Within 2-3 minutes, your training system will be live at:<br><strong>https://[your-username].github.io/[repository-name]/</strong></p><p>Share this URL with your team — works on any device, no installation needed.</p></div></div>
+  <div class="section-title">Option B — Netlify (Free, Instant, Drag &amp; Drop)</div>
+  <div class="deploy-step"><div class="deploy-num">1</div><div class="deploy-body"><h3>Go to Netlify Drop</h3><p>Visit <strong>app.netlify.com/drop</strong> in your browser. No account needed to start.</p></div></div>
+  <div class="deploy-step"><div class="deploy-num">2</div><div class="deploy-body"><h3>Drag and Drop your file</h3><p>Create a folder on your computer, name it <strong>cfs-training</strong>. Put your HTML file inside it, renamed to <code>index.html</code>. Drag the entire folder to the Netlify Drop page.</p></div></div>
+  <div class="deploy-step"><div class="deploy-num">3</div><div class="deploy-body"><h3>Instant public URL</h3><p>Netlify gives you a URL immediately (e.g., <em>amazing-name-12345.netlify.app</em>). Create a free account to keep the URL permanently and optionally customize it to something like <em>cfs-training.netlify.app</em>.</p></div></div>
+  <div class="section-title">Option C — Vercel (Free, Professional)</div>
+  <div class="deploy-step"><div class="deploy-num">1</div><div class="deploy-body"><h3>Sign up at vercel.com with GitHub</h3><p>Connect your GitHub account to Vercel for seamless deployment.</p></div></div>
+  <div class="deploy-step"><div class="deploy-num">2</div><div class="deploy-body"><h3>Import your GitHub repository</h3><p>After following the GitHub Pages steps above, import that same repository into Vercel. One click deploys.</p></div></div>
+  <div class="deploy-step"><div class="deploy-num">3</div><div class="deploy-body"><h3>Custom domain (optional)</h3><p>Vercel provides a free URL like <em>cfs-training.vercel.app</em> and allows custom domains if your organization has one.</p></div></div>
+  <div class="warn-box"><strong>📱 Mobile Access:</strong> Once deployed, trainees can open the URL on any smartphone or tablet. The system is fully responsive — sidebar collapses to a hamburger menu on mobile. No app installation needed — just the URL in a browser.</div>
+  <div class="info-box"><strong>🔄 Updating the Training System:</strong> When you receive an updated HTML file, simply replace the <code>index.html</code> in your GitHub repository or re-upload to Netlify. The URL stays the same — all trainees automatically get the new version on their next visit.</div>
+</div>
+
+</main>
+
+<script>
+// ===== ALL SCENARIOS =====
+const allScenarios=[
+{type:"NPR Lost Package",desc:"A customer ordered a $95 t-shirt using standard shipping. It's been 11 business days since the last scan — 'Departed Facility.' She calls Care saying the package never arrived. Return Rate is 22%.",facts:{"NPR Type":"Lost Package","Shipping":"Standard","Days Since Last Scan":"11 BD","NPR History":"None","Return Rate":"22%","Order Value":"$95"},correct:"Approve — Generic Approval",options:["Approve — Generic Approval","Deny","Pending — Wait for Time Frame","Escalate"],why:{"Approve — Generic Approval":"✅ CORRECT! Standard shipping requires 9 BD with no update. At 11 BD with no scan, this meets the Lost Package definition. First NPR + clean history = approve.","Deny":"❌ WRONG. This is a Service Failure — CANNOT be denied when definition is met. The carrier failed to deliver within the expected window.","Pending — Wait for Time Frame":"❌ WRONG. 11 BD already exceeds the 9 BD standard threshold. The time frame has passed — no further waiting.","Escalate":"❌ WRONG. Clear service failure with clean history. No escalation needed — straightforward approval."}},
+{type:"NPR Stolen Package",desc:"A customer claims their $520 sneakers were stolen. Tracking shows delivered with a valid VPOD at their address. This is their 4th stolen claim in 18 months. Forter shows a fraud identity linked to their account. Return Rate: 88%.",facts:{"VPOD":"Valid — at customer address","Prior Stolen Claims":"3 (all approved)","Forter":"Fraud identity linked","Return Rate":"88%","Order Value":"$520"},correct:"Deny",options:["Approve","Deny","Pending","Escalate"],why:{"Approve":"❌ WRONG. Valid VPOD + 3 prior approved stolen claims + Forter fraud identity + 88% RR = overwhelming abuse evidence. Approving rewards systematic fraud.","Deny":"✅ CORRECT! Valid VPOD proves delivery. 4th stolen claim in 18 months with escalating values = textbook abuse pattern. Forter fraud identity + RR near 90% confirms denial. Use Deny Stolen/ILOP template.","Pending":"❌ WRONG. All evidence is present and conclusive. No additional information needed.","Escalate":"❌ WRONG. The decision is clear — deny. All evidence confirms denial."}},
+{type:"NPR ILOP",desc:"A customer ordered a $200 jacket and a $50 scarf. They claim only the scarf was in the box. WM shows outbound weight: 2.1 lbs. Carrier website: 2.1 lbs. Jacket weighs ~1.5 lbs, scarf ~0.6 lbs. Combined = 2.1 lbs. First ILOP claim. Return Rate: 45%.",facts:{"WM Weight":"2.1 lbs","Carrier Weight":"2.1 lbs","Expected Combined":"2.1 lbs","NPR History":"First claim","Return Rate":"45%"},correct:"Deny — Weight Match Proves Items Were Present",options:["Approve","Deny — Weight Match Proves Items Were Present","Request More Info","Escalate"],why:{"Approve":"❌ WRONG. The weight data is definitive — both items were present when shipped. Approving rewards a fabricated claim.","Deny — Weight Match Proves Items Were Present":"✅ CORRECT! The weight match is forensic evidence. WM weight = carrier weight = combined item weights. Both items were in the package at dispatch. Even as a first claim, the weight data overrides that consideration. Document weight findings in notes.","Request More Info":"❌ WRONG. You already have conclusive information — the weight check. Nothing overrides physical weight data.","Escalate":"❌ WRONG. Clear-cut denial based on weight evidence. No escalation required."}},
+{type:"NPR Lost Return",desc:"A customer says they mailed back $180 in clothing 10 business days ago but hasn't received a refund. Tracking shows 'Picked up by carrier — In Transit' with no further updates. First lost return claim. Return Rate: 60%.",facts:{"Days Since Mailed":"10 BD","Tracking":"Picked up, In Transit","NPR History":"First lost return","Return Rate":"60%","Order Value":"$180"},correct:"Pending — MD to Care, Wait 14 BD",options:["Approve","Deny","Pending — MD to Care, Wait 14 BD","Escalate"],why:{"Approve":"❌ WRONG. The 14 BD threshold has NOT been reached. The return may still be in transit. Approving before the time frame violates NPR process.","Deny":"❌ WRONG. Cannot deny based on insufficient time elapsed. No abuse pattern here — just a return that may still be in transit.","Pending — MD to Care, Wait 14 BD":"✅ CORRECT! Only 10 BD have passed but the Lost Return threshold is 14 BD. MD to care and note that the customer must wait until 14 BD to review and process the return.","Escalate":"❌ WRONG. No escalation needed — routine time-frame pending situation."}},
+{type:"NPR Return to Drop Ship",desc:"A customer's $340 dress is marked 'Undeliverable — Return to Sender' and is being returned to FC code 569. No tracking movement for 8 business days.",facts:{"NPR Type":"Return to Drop Ship","FC Code":"569 (Vendor FC)","Movement Since Return":"8 BD","Order Value":"$340"},correct:"Approve — NORD Refund Credit Issued",options:["Approve — NORD Refund Credit Issued","Deny","Wait for Store to Process","Pending — Wait for 14 BD"],why:{"Approve — NORD Refund Credit Issued":"✅ CORRECT! FC code 569 is a Vendor/FC location (codes 599, 569, 659, 489 = vendor/FC). DR must process the refund immediately for vendor returns. Use NORD - Refund Credit Issued.","Deny":"❌ WRONG. This is a Service Failure — the carrier couldn't deliver and it's returning to a vendor. Customer is owed a refund.","Wait for Store to Process":"❌ WRONG. FC 569 is a VENDOR, not a store. The store rule only applies when returning to an actual store address.","Pending — Wait for 14 BD":"❌ WRONG. FC 569 is a vendor — DR processes immediately. The 14 BD rule is for no movement in general, not the initial vendor FC rule."}},
+{type:"NPR Lost Package",desc:"A customer's $890 handbag was shipped overnight. Tracking shows 'Delivery Exception — Contact Sender' with no updates for 3 days. Two prior NPR claims (both approved). Return Rate: 55%.",facts:{"Shipping":"Overnight","Carrier Status":"Delivery Exception — Contact Sender","Prior Claims":"2 (approved)","Return Rate":"55%","Order Value":"$890"},correct:"Approve — No Time Frame Needed for Exception Status",options:["Approve — No Time Frame Needed for Exception Status","Deny","Pending — Wait for Time Frame","Escalate"],why:{"Approve — No Time Frame Needed for Exception Status":"✅ CORRECT! 'Delivery Exception — Contact Sender' is a specific carrier status that qualifies for IMMEDIATE approval with NO time frame needed. Even with 2 prior claims, the carrier exception status drives this decision.","Deny":"❌ WRONG. Service Failure NPRs cannot be denied when definition is clearly met. The carrier's own system flagged this.","Pending — Wait for Time Frame":"❌ WRONG. 'Contact Sender' exception statuses specifically bypass the standard time frame. No waiting needed.","Escalate":"❌ WRONG. The carrier exception status makes this straightforward."}},
+{type:"Fraud — ATO Detection",desc:"An account shows: password change 4 days ago, followed by 6 orders in 3 days to a new ship address with all high-value designer items. Old billing attributes (name, billing address) still verify to the real customer in Ekata. Forter Logins shows 4 different IPs in 3 days.",facts:{"Fraud Signal":"Risky Velocity","Password Change":"4 days ago (before velocity)","Shipping":"New address on all 6 orders","Old Attributes":"Still verify to TCH","Forter Logins":"4 IPs in 3 days"},correct:"ATO — Customer is Victim, Positive Feedback with Supervisor Confirmation",options:["Force Approve All Orders","Deny — Mark Orders as Fraud","ATO — Customer is Victim, Positive Feedback with Supervisor Confirmation","Need Further Verification"],why:{"Force Approve All Orders":"❌ WRONG. Never Force Approve on first contact. Fraud signal needs evaluation first.","Deny — Mark Orders as Fraud":"❌ WRONG. Old attributes verify to real customer — they're likely the victim. Fraudster changed password, TCH didn't.","ATO — Customer is Victim, Positive Feedback with Supervisor Confirmation":"✅ CORRECT! Password changed → velocity of orders → new ship addresses, but OLD attributes verify to the real customer = ATO victim pattern. Contact customer, confirm they didn't place orders, provide positive feedback for customer's legitimate profile with supervisor confirmation.","Need Further Verification":"❌ The ATO pattern is clear enough to act. Old attributes verifying to customer + password change + new ship addresses = ATO victim, not fraudster."}},
+{type:"NPR Damage/Broken",desc:"A customer's $1,400 designer bag arrived with the zipper broken. The bag IS returnable (not final sale, no safety hazard to mail). Customer wants a refund without returning it. They have 4 prior NPR claims of various types.",facts:{"Item Value":"$1,400","Returnable":"YES — not final sale, not a hazard","Final Sale":"No","Prior Claims":"4 various types"},correct:"Misdirect to Care — Item is Returnable",options:["Approve as NPR Damage","Misdirect to Care — Item is Returnable","Request Photo Evidence First","Deny Due to NPR History"],why:{"Approve as NPR Damage":"❌ WRONG. NPR Damage ONLY applies to non-returnable items (safety hazards). A broken zipper on a bag is NOT a safety hazard — it can be safely mailed back.","Misdirect to Care — Item is Returnable":"✅ CORRECT! First rule: check returnable vs. non-returnable. A broken zipper is NOT a safety hazard — the bag can be returned normally. Misdirect back to Care for normal return, regardless of NPR history.","Request Photo Evidence First":"❌ WRONG. Photo requests are for non-returnable damage claims. Since the item IS returnable, the process is misdirect — no photo needed.","Deny Due to NPR History":"❌ WRONG. The decision here is process-driven, not history-driven. Returnable items go back to Care — full stop."}},
+{type:"NPR Stolen — Long-Term Customer",desc:"A customer (7-year account, $12,000 NET spend) claims their $380 boots were stolen. Valid VPOD at front door. This is their 5th stolen claim — NPR upheld (denied) 4 times already. Customer keeps calling to dispute. No Forter fraud links.",facts:{"Prior Stolen Claims":"5 (upheld 4x)","Account Age":"7 years","Net Spend":"$12,000","VPOD":"Valid at front door","Forter Links":"None"},correct:"Deny + Add to Call Back Request",options:["Approve (Long-Term Customer)","Deny + Add to Call Back Request","Deny and Close Case","Escalate to Fraud Team"],why:{"Approve (Long-Term Customer)":"❌ WRONG. Long tenure and high spend don't override consistent fraud behavior. The NPR has been upheld 4+ times for good reason.","Deny + Add to Call Back Request":"✅ CORRECT! Per July 2023 policy: when NPR upheld 4+ times AND customer has 5+ year relationship with good NET spend → add to Call Back request. Deny the claim but arrange phone clarification to honor the long-term relationship.","Deny and Close Case":"❌ PARTIALLY correct on denial, but policy requires adding to Call Back for this type of long-tenured customer. Just closing misses the service obligation.","Escalate to Fraud Team":"❌ WRONG. This is policy abuse, not necessarily organized fraud. Call Back + denial is the correct path."}},
+{type:"Validation Fraud Check",desc:"An order is flagged for validation. Customer has: 4-year account, established device ID, 3 years of same shipping address history, AVS green, email established 4 years. IP is from a different state but shows as wireless/VOIP.",facts:{"Account Age":"4 years","Device ID":"Established","Ship History":"3 years same address","AVS":"Green match","IP":"Different state — wireless/VOIP"},correct:"Release the Order",options:["Release the Order","Cancel — IP from Different State","Need Further Verification","Escalate to Supervisor"],why:{"Release the Order":"✅ CORRECT! All indicators are Good Order signals: 4-year account, established device, 3 years same ship address, AVS green. Wireless/VOIP IP must NOT be considered per validation rules. Release the order.","Cancel — IP from Different State":"❌ WRONG. Explicit rule: do NOT cancel just because IP is from a different state. Check cable vs. wireless first. VOIP/wireless IPs must be excluded from fraud assessment.","Need Further Verification":"❌ WRONG. Combination of established account, device, ship history, and AVS = clear Good Order signals. No verification needed.","Escalate to Supervisor":"❌ WRONG. This is a clearly good order with all established patterns consistent and positive."}},
+{type:"NPR Lost Return — High Value",desc:"A customer says they mailed back a $1,200 coat 18 BD ago. Tracking shows picked up 18 BD ago, last scan 16 BD ago. First lost return claim. Return Rate: 42%. NET spend: $8,500.",facts:{"Days Since Mailed":"18 BD","Tracking":"Picked up, last scan 16 BD ago","NPR History":"First lost return","Return Rate":"42%","Net Spend":"$8,500","Value":"$1,200"},correct:"Pitney Bowes Weight Check + Approve if Supported",options:["Approve Immediately","Deny — High Value","Pitney Bowes Weight Check + Approve if Supported","Pending"],why:{"Approve Immediately":"❌ PARTIALLY correct — approval may be right, but for HIGH-VALUE claims ($1,200+) where package was delivered/picked up, protocol requires checking with seniors/sup about a Pitney Bowes case to verify weight first.","Deny — High Value":"❌ WRONG. High value alone is not a reason to deny. No NPR history, reasonable RR, good NET spend. Service failure is plausible.","Pitney Bowes Weight Check + Approve if Supported":"✅ CORRECT! For HIGH-VALUE claims where package was picked up and customer seems legit: check with seniors/sup to create Pitney Bowes case to verify return package weight. Based on PB reply, make the decision.","Pending":"❌ WRONG. 18 BD well exceeds the 14 BD threshold. A decision needs to be made — pending is no longer appropriate."}},
+{type:"NPR Mislabeled Package",desc:"A customer received a package with their shipping label but inside are men's shoes belonging to 'Robert J.' per the packing slip. They ordered a handbag. Forter connections show no link between the two customers or orders. First NPR claim.",facts:{"Customer Label":"Correct","Items Inside":"Wrong customer's — men's shoes","Forter Link":"No connection found","Prior Claims":"None"},correct:"Approve — NORD Refund Credit Issued",options:["Approve — NORD Refund Credit Issued","Deny","Require Customer to Return Wrong Item First","Pending — Investigate Forter Further"],why:{"Approve — NORD Refund Credit Issued":"✅ CORRECT! Clear mislabeled package: label correct, items belong to someone else, different packing slip. No Forter suspicious connections. First claim with no fraud signals. Nordstrom fulfillment error. Approve.","Deny":"❌ WRONG. A genuine fulfillment error where customer received wrong items. Nordstrom's fault — refund owed.","Require Customer to Return Wrong Item First":"❌ WRONG. For mislabeled packages, the NPR process handles the refund. We don't require customers to manage returns of items they never ordered.","Pending — Investigate Forter Further":"❌ WRONG. Forter check done (no links). Clear service failure. Pending is unnecessary."}},
+{type:"NPR ILOP — High Value",desc:"A customer ordered a $650 watch and $30 cleaning cloth. Claims the watch is missing — only cloth was inside. WM weight: 0.4 lbs. Carrier website: 0.4 lbs. Cloth ~0.1 lbs, Watch ~0.3 lbs. Combined = 0.4 lbs. 2 prior ILOP claims (both approved). Return Rate: 71%.",facts:{"WM Weight":"0.4 lbs","Carrier Weight":"0.4 lbs","Cloth Weight":"~0.1 lbs","Watch Weight":"~0.3 lbs","Prior ILOPs":"2 (both approved)","Return Rate":"71%"},correct:"Deny — Weight Match + Established Abuse Pattern",options:["Approve — Weight Is Ambiguous","Deny — Weight Match + Established Abuse Pattern","Request Photo of Empty Box","Escalate"],why:{"Approve — Weight Is Ambiguous":"❌ WRONG. The weight is NOT ambiguous: 0.4 (WM) = 0.4 (carrier) = 0.1 (cloth) + 0.3 (watch). The watch was present when shipped. This is forensic evidence.","Deny — Weight Match + Established Abuse Pattern":"✅ CORRECT! Double confirmation: (1) Weight match proves both items were in the package, AND (2) 3rd ILOP claim — 2 prior approved = established abuse pattern. Both factors independently support denial. Together they are conclusive.","Request Photo of Empty Box":"❌ WRONG. You have definitive evidence from the weight check. A photo of an empty box could be staged and doesn't override weight data.","Escalate":"❌ WRONG. Evidence is clear — weight match + pattern = denial. No escalation needed."}},
+{type:"Fraud — Gift Card Order",desc:"A customer reports someone used their gift card ($200 balance) on an order that was cancelled by Forter. CashStar shows funds were reversed to original GC within minutes. PBC shows GC has $200 balance and is NOT on Fraud status.",facts:{"GC Balance":"$200 (restored)","Order Status":"Cancelled by Forter","CashStar":"Funds reversed to original GC","PBC Status":"Active — not Fraud status"},correct:"Advise Customer — Funds Are on Original GC",options:["Issue New EGC Immediately","Assign CTS Task to Drain and Reissue","Advise Customer — Funds Are on Original GC","Submit Fraud Report to CTS"],why:{"Issue New EGC Immediately":"❌ WRONG. Funds were already restored to original GC. Issuing a new EGC would double the credit.","Assign CTS Task to Drain and Reissue":"❌ WRONG. CTS task is for cases where GC balance is at risk. Here the balance is safely on the original GC and it's active.","Advise Customer — Funds Are on Original GC":"✅ CORRECT! Order cancelled → CashStar reversed funds → GC has $200 balance, active status. Advise customer their funds are safe on their original GC and they can continue using it.","Submit Fraud Report to CTS":"❌ WRONG. The immediate action is advising the customer their funds are intact. The funds are already secure."}},
+{type:"NPR Unable to Reroute",desc:"A customer moved 3 weeks ago and called BEFORE delivery to reroute their $270 order. Reroute failed — package delivered to old apartment. Ex-roommate has the package and won't return it. Forter shows no data manipulation.",facts:{"Reroute Requested":"Yes — before delivery","Package Delivered To":"Old apartment address","Retrieval Possible":"No — ex-roommate refuses","Forter Flags":"None","Order Value":"$270"},correct:"Approve — Wrong Addy Approved",options:["Approve — Wrong Addy Approved","Deny — Customer's Fault for Old Address","Pending — Contact Old Address First","Escalate"],why:{"Approve — Wrong Addy Approved":"✅ CORRECT! All criteria met: reroute requested BEFORE delivery, reroute attempted, reroute failed, delivered to wrong address, customer CANNOT retrieve. No Forter red flags. Service failure — use Wrong Addy Approved.","Deny — Customer's Fault for Old Address":"❌ WRONG. Customer proactively contacted before delivery to reroute. The REROUTE PROCESS failed — that's a business failure, not the customer's.","Pending — Contact Old Address First":"❌ WRONG. Customer confirmed inability to retrieve. Ex-roommate refuses. We have all information needed to decide.","Escalate":"❌ WRONG. Clear service failure with clean Forter profile and confirmed inability to retrieve. Straightforward approval."}},
+{type:"Stolen Bank Card — Identification",desc:"A guest checkout order: $620 designer sneakers, alternate ship name and address. AVS Y billing match but TCH name does NOT verify at billing address in Ekata. IP is from a different city with no prior history. Email is 2 days old.",facts:{"Checkout":"Guest (no account)","AVS":"Y — billing address matches bank","TCH Ekata Verify":"Does NOT verify at billing address","IP":"Different city — no history","Email Age":"2 days old","Merchandise":"High-risk designer"},correct:"Fraud — Bad Order, Submit Negative Forter Feedback",options:["Release Order — AVS Y is Good Signal","Fraud — Bad Order, Submit Negative Forter Feedback","Need Further Verification — Call Customer","Pending — Wait for Customer Contact"],why:{"Release Order — AVS Y is Good Signal":"❌ WRONG. AVS Y does NOT check the billing name. A fraudster can have the correct address without the correct name. TCH not verifying at billing address despite AVS Y = strong fraud indicator.","Fraud — Bad Order, Submit Negative Forter Feedback":"✅ CORRECT! Multiple red flags: guest checkout + TCH can't verify despite AVS Y + alternate ship (can't connect to TCH) + new email + IP with no history + high-risk merch = multiple fraud indicators. Submit negative feedback, enter CC Fraud notes, close task.","Need Further Verification — Call Customer":"❌ WRONG. This is a guest checkout — there's no established account to call. The fraud flags are sufficient to act.","Pending — Wait for Customer Contact":"❌ WRONG. The order is showing clear fraud signals. Waiting allows the fraudulent order to potentially ship."}},
+{type:"NPR Lost Return — Store Purchase",desc:"A customer bought items in-store and mailed them back. They claim the return was lost. When you check, there is NO Return Inquiry Form submitted to the CFS Support Inbox. Customer is contacting CFS directly.",facts:{"Purchase Type":"In-store (COM order)","Return Inquiry Form":"NOT submitted","CFS Contact":"Direct to CFS","NPR Type":"Lost Return — Store Purchase"},correct:"Misdirect CCS to Submit Return Inquiry Form First",options:["Process as Normal Lost Return","Misdirect CCS to Submit Return Inquiry Form First","Deny — Store Returns Not Covered","Ask Customer to Submit the Form Directly"],why:{"Process as Normal Lost Return":"❌ WRONG. Store purchase lost returns have a specific process. Without the Return Inquiry Form from CCS, you cannot proceed directly.","Misdirect CCS to Submit Return Inquiry Form First":"✅ CORRECT! NPR Lost Return – Store Purchase requires checking CFS Support Inbox for a Return Inquiry Form. If no form exists and CFS hasn't communicated with customer: misdirect CCS to submit the form first. You cannot bypass this step.","Deny — Store Returns Not Covered":"❌ WRONG. Store purchase lost returns ARE covered — they just require the Return Inquiry Form process first.","Ask Customer to Submit the Form Directly":"❌ WRONG. The Return Inquiry Form is a CARE/CCS document. Customers don't submit it — CCS does."}},
+{type:"Red Flags — Multiple Indicators",desc:"Customer profile: Account created 4 months ago. Total purchases: $320 (4 orders). Total NPR claims: 3 ($525 total — stolen, ILOP, lost return) within first 3 months. Forter shows device ID linked to 2 accounts with fraud-cancelled orders.",facts:{"Account Age":"4 months","Total Purchases":"$320","Total NPR Claims":"$525 (3 claims)","Claims vs Purchases":"Claims EXCEED purchase $","Forter Device":"Linked to 2 fraud-cancelled accounts"},correct:"Deny All — Multiple Critical Red Flags",options:["Approve — New Customer, Give Benefit of Doubt","Approve with Restriction Letter","Deny All — Multiple Critical Red Flags","Need More Information Before Deciding"],why:{"Approve — New Customer, Give Benefit of Doubt":"❌ WRONG. New account status never overrides systematic fraud evidence. The exact combination here IS a fraud profile.","Approve with Restriction Letter":"❌ WRONG. Approving any claim would reward the fraud pattern. Restriction alone is insufficient against this level of evidence.","Deny All — Multiple Critical Red Flags":"✅ CORRECT! Four simultaneous red flags: (1) Little shopping behavior — $320 purchases, $525 claims. (2) Claims exceed purchases by dollar value. (3) Three different NPR types in 3 months = increasing claim pattern. (4) Forter device ID linked to 2 fraud-cancelled accounts. Deny and document all flags explicitly.","Need More Information Before Deciding":"❌ WRONG. All necessary information is present. Four concurrent major red flags make the decision clear."}},
+{type:"Fraud — Reroute Fraud",desc:"An order comes in: AVS Y, billing and shipping initially match. After shipment, a chat contact comes in requesting to redirect the package to a completely different city. The new shipping address has an extra line with 'Detroit 48127 / Cedar Rapids, IA 52404'. Can't connect cardholder to the new address.",facts:{"AVS":"Y — initially matches","Chat Request":"Reroute to different city after shipment","New Address Line 2":"Detroit 48127 / Cedar Rapids IA 52404","Cardholder Connection":"Cannot connect to new address","Merchandise":"High-risk designer items"},correct:"Deny Reroute — RR Fraud, Attempt to RTS",options:["Approve the Reroute — Customer's Request","Deny Reroute — RR Fraud, Attempt to RTS","Process Normally — AVS Y Clears It","Need Further Verification"],why:{"Approve the Reroute — Customer's Request":"❌ WRONG. This is a textbook Reroute Fraud attempt. The address line 2 has a completely different city/zip — a manipulated address designed to redirect the carrier.","Deny Reroute — RR Fraud, Attempt to RTS":"✅ CORRECT! Classic RR Fraud: AVS Y order (bypasses initial checks), chat contact after shipment to reroute, manipulated address (line 2 = different city/zip), can't connect cardholder to new address. Deny reroute, attempt Return to Sender, submit negative Forter feedback.","Process Normally — AVS Y Clears It":"❌ WRONG. AVS Y only verifies the billing address — not the ship address. AVS Y does NOT clear a reroute fraud attempt.","Need Further Verification":"❌ WRONG. The evidence is clear: manipulated address + can't connect TCH to new address + reroute request after shipment = RR Fraud confirmed."}},
+{type:"NPR Stolen — First Claim, Invalid VPOD",desc:"A customer's $95 t-shirt shows delivered with an INVALID VPOD — the photo shows a completely different porch and door, not matching the customer's address. First ever NPR claim. Account is 2 years old, consistent purchase history. Return Rate: 18%.",facts:{"VPOD":"Invalid — wrong address in photo","Prior Claims":"None","Account Age":"2 years","Purchase History":"Consistent","Return Rate":"18%","Value":"$95"},correct:"Approve — Stolen Approved",options:["Approve — Stolen Approved","Deny","Pending — Request Customer Photo","Escalate"],why:{"Approve — Stolen Approved":"✅ CORRECT! Invalid VPOD is strong evidence SUPPORTING the customer's claim — photo shows a different property, proving the package was delivered to the wrong address. Zero NPR history + 2-year consistent account + 18% RR = clear approval.","Deny":"❌ WRONG. An invalid VPOD actually SUPPORTS the customer. The carrier delivered to the wrong address. No basis for denial.","Pending — Request Customer Photo":"❌ WRONG. The VPOD itself is the evidence — it shows the wrong address. No additional customer photos needed.","Escalate":"❌ WRONG. Clear legitimate stolen package with invalid VPOD and completely clean customer profile."}},
+{type:"Fraud — Abusive Decline",desc:"You're reviewing an order cancelled as 'Merchant Blacklist by Email.' The customer denies wrongdoing. You search Forter: no negative feedback under current email. No previous blacklisted account found in customer research log. Customer shows no other fraud flags.",facts:{"Cancel Reason":"Merchant Blacklist by Email","Forter Neg Feedback":"None found","Previous Blacklist":"None found","Other Flags":"None visible"},correct:"Submit Forter Inquiry Form — Need More Information",options:["Force Approve — No Evidence Found","Submit Forter Inquiry Form — Need More Information","Cut Off Customer Immediately","Apply Positive Feedback — Forter Insult"],why:{"Force Approve — No Evidence Found":"❌ WRONG. Absence of visible evidence doesn't mean the order is clean — it means the connection hasn't been surfaced yet. The blacklist flag exists for a reason.","Submit Forter Inquiry Form — Need More Information":"✅ CORRECT! For Abusive Declines where you cannot find negative feedback or previous blacklisted account: submit Forter Inquiry Form. Forter's team will investigate specific email connections. Wait for their response before deciding.","Cut Off Customer Immediately":"❌ WRONG. Cutting off requires Forter to CONFIRM the link and provide an IV number or confirmed connected email. Never cut off without Forter's explicit confirmation.","Apply Positive Feedback — Forter Insult":"❌ WRONG. A Merchant Blacklist by Email is a specific targeted decline. You need Forter to explain the connection before applying positive feedback — not before investigation."}}
+];
+
+// ===== QUIZ STATE =====
+let quizState={questions:[],currentIdx:0,answers:[],complete:false,scoreDisplay:0};
+
+function initQuiz(){
+  quizState.questions=shuffle([...allScenarios]).map(q=>({...q,shuffledOpts:shuffle([...q.options])}));
+  quizState.currentIdx=0;quizState.answers=[];quizState.complete=false;
+  document.getElementById('q-results').style.display='none';
+  document.getElementById('q-score').textContent='0';
+  document.getElementById('q-total').textContent=quizState.questions.length;
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const container=document.getElementById('q-container');
+  if(quizState.currentIdx>=quizState.questions.length){showResults();return;}
+  const q=quizState.questions[quizState.currentIdx];
+  const idx=quizState.currentIdx;const total=quizState.questions.length;
+  const pct=Math.round((idx/total)*100);
+  document.getElementById('q-progress-text').textContent=`Question ${idx+1} of ${total}`;
+  document.getElementById('q-pct-text').textContent=pct+'%';
+  document.getElementById('q-prog-fill').style.width=pct+'%';
+  const factsHTML=Object.entries(q.facts).map(([k,v])=>`<div class="qf-item"><div class="qf-label">${k}</div><div class="qf-value">${v}</div></div>`).join('');
+  const optsHTML=q.shuffledOpts.map(opt=>`<button class="opt-btn" data-value="${escH(opt)}" onclick="selectAnswer(this)">${opt}</button>`).join('');
+  container.innerHTML=`<div class="q-card"><div class="q-type-tag">${q.type.toUpperCase()}</div><div class="q-desc">${q.desc}</div><div class="q-facts">${factsHTML}</div><div class="q-options" id="q-opts">${optsHTML}</div><div class="q-feedback" id="q-feedback"></div><button class="next-q-btn" id="next-q-btn" onclick="nextQuestion()">${idx+1<total?'Next Question →':'See Final Results 🎯'}</button></div>`;
+}
+
+function escH(s){return s.replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+function selectAnswer(btn){
+  const q=quizState.questions[quizState.currentIdx];
+  const chosen=btn.dataset.value;
+  const isCorrect=chosen===q.correct;
+  // Record answer
+  quizState.answers.push({selected:chosen,correct:q.correct,isCorrect,scenario:q});
+  if(isCorrect){quizState.scoreDisplay++;document.getElementById('q-score').textContent=quizState.scoreDisplay;}
+  // Disable all buttons
+  document.querySelectorAll('.opt-btn').forEach(b=>{
+    b.disabled=true;b.style.pointerEvents='none';
+    if(b.dataset.value===q.correct){b.classList.add('opt-correct');}
+    else if(b.dataset.value===chosen&&!isCorrect){b.classList.add('opt-wrong');}
+  });
+  // Show feedback
+  const fb=document.getElementById('q-feedback');
+  fb.style.display='block';
+  fb.innerHTML=`<div class="fb-title ${isCorrect?'correct':'wrong'}">${isCorrect?'✅ Correct!':'❌ Incorrect'}</div><p>${q.why[chosen]||'No specific feedback.'}</p>${!isCorrect?`<p style="margin-top:8px;padding:8px 12px;background:var(--green-bg);border:1px solid var(--green-border);border-radius:6px;font-size:12px"><strong style="color:var(--green)">✅ Correct Answer:</strong> ${q.why[q.correct]}</p>`:''}`;
+  // Show next button
+  document.getElementById('next-q-btn').style.display='block';
+}
+
+function nextQuestion(){quizState.currentIdx++;renderQuestion();}
+
+function showResults(){
+  document.getElementById('q-container').innerHTML='';
+  document.getElementById('q-prog-fill').style.width='100%';
+  document.getElementById('q-progress-text').textContent='Complete!';
+  document.getElementById('q-pct-text').textContent='100%';
+  const total=quizState.questions.length;
+  const score=quizState.answers.filter(a=>a.isCorrect).length;
+  const pct=Math.round((score/total)*100);
+  let grade=pct>=90?'🏆 Outstanding! You are quiz-ready!':pct>=70?'👍 Good work! Review highlighted sections.':pct>=50?'📚 Keep studying — you\'re getting there!':'🔄 More practice needed. Review the modules and retake!';
+  const reviewHTML=quizState.answers.map((a,i)=>{
+    const q=a.scenario;
+    const optsH=q.shuffledOpts.map(opt=>{let cls='';if(opt===q.correct)cls='rc';else if(opt===a.selected&&!a.isCorrect)cls='rw';return `<div class="review-opt ${cls}">${opt}</div>`;}).join('');
+    return `<div class="review-item"><div class="review-num">Q${i+1}: ${q.type} ${a.isCorrect?'✅':'❌'}</div><div class="review-desc">${q.desc}</div><div class="review-opts">${optsH}</div></div>`;
+  }).join('');
+  const resDiv=document.getElementById('q-results');
+  resDiv.style.display='block';
+  resDiv.innerHTML=`<div class="results-card"><div class="results-score">${score}<span>/${total}</span></div><div class="results-pct">${pct}% Correct</div><div class="results-grade">${grade}</div><button class="retake-btn" onclick="initQuiz()">↺ Retake Quiz</button></div><div class="review-title">📋 Full Review — All 20 Questions</div><p style="font-size:13px;color:var(--text3);margin-bottom:16px">🟢 Green = correct answer &nbsp; 🔴 Red = your wrong selection</p><div>${reviewHTML}</div><div style="text-align:center;margin-top:24px"><button class="retake-btn" onclick="initQuiz()">↺ Retake with Shuffled Questions</button></div>`;
+  // Update sidebar score
+  document.getElementById('pt-score-display').textContent=`${score}/${total}`;
+}
+
+// ===== NAVIGATION =====
+const visited=new Set();
+const totalPages=24;
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const page=document.getElementById('page-'+id);
+  if(page){page.classList.add('active');}
+  document.querySelectorAll(`[data-page="${id}"]`).forEach(n=>n.classList.add('active'));
+  visited.add(id);
+  updateProgress();
+  window.scrollTo(0,0);
+  if(window.innerWidth<=900){document.getElementById('sidebar').classList.remove('open');}
+}
+
+function updateProgress(){
+  const count=visited.size;
+  const pct=Math.round((count/totalPages)*100);
+  document.getElementById('pt-fill').style.width=pct+'%';
+  document.getElementById('pt-pct').textContent=pct+'%';
+  document.getElementById('pt-visited').textContent=count;
+  document.getElementById('pt-total').textContent=totalPages;
+}
+
+function resetProgress(){
+  if(!confirm('Reset all progress? This will clear your visited pages and quiz score.')){return;}
+  visited.clear();
+  quizState.scoreDisplay=0;
+  document.getElementById('pt-fill').style.width='0%';
+  document.getElementById('pt-pct').textContent='0%';
+  document.getElementById('pt-visited').textContent='0';
+  document.getElementById('pt-score-display').textContent='—';
+  document.getElementById('q-score').textContent='0';
+  initQuiz();
+  showPage('home');
+}
+
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');}
+function toggleExpand(hdr){hdr.parentElement.classList.toggle('open');}
+
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// Initialize
+showPage('home');
+initQuiz();
+</script>
+</body>
+</html>
